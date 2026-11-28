@@ -58,7 +58,7 @@ def register_request(client: TestClient, payload: dict):
     if payload.get("role") == "coach":
         return client.post("/api/auth/register-coach", data={
             "payload": json.dumps(payload),
-            "details": json.dumps({"sport": "Теннис", "qualification": "Лицензия тренера", "experience": "Три года работы", "about": "", "links": []}),
+            "details": json.dumps({"sport": "Теннис", "qualification": "Лицензия тренера", "experience": "Три года работы", "about": "", "links": [], "inn": "770373336381", "self_employed_confirmed": True}),
         }, files=[("documents", ("license.pdf", b"%PDF-1.4\nfixture", "application/pdf"))])
     return client.post("/api/auth/register", json=payload)
 

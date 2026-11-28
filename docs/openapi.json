@@ -18595,6 +18595,22 @@
             "maxItems": 5,
             "title": "Links"
           },
+          "inn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inn"
+          },
+          "self_employed_confirmed": {
+            "type": "boolean",
+            "title": "Self Employed Confirmed",
+            "default": false
+          },
           "id": {
             "type": "string",
             "format": "uuid",

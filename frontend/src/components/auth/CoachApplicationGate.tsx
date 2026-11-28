@@ -13,13 +13,13 @@ export function CoachApplicationGate() {
   const [data, setData] = useState<Application | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [details, setDetails] = useState<ApplicationDetails>({ sport: '', qualification: '', experience: '', about: '', links: [] });
+  const [details, setDetails] = useState<ApplicationDetails>({ sport: '', qualification: '', experience: '', about: '', links: [], inn: '', self_employed_confirmed: false });
   const [files, setFiles] = useState<File[]>([]);
   const [tab, setTab] = useState<'status' | 'account' | 'help'>('status');
   const load = async () => {
     const value = await myApplication();
     setData(value);
-    if (value) setDetails({ sport: value.sport, qualification: value.qualification, experience: value.experience, about: value.about, links: value.links });
+    if (value) setDetails({ sport: value.sport, qualification: value.qualification, experience: value.experience, about: value.about, links: value.links, inn: value.inn ?? '', self_employed_confirmed: value.status === 'pending' ? value.self_employed_confirmed : false });
   };
   const checkStatus = async () => {
     setError('');
@@ -29,6 +29,7 @@ export function CoachApplicationGate() {
   useEffect(() => { void load().catch((e: Error) => setError(e.message)); }, []);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!/^\d{12}$/.test(details.inn) || !details.self_employed_confirmed) { setError('Укажите ИНН из 12 цифр и подтвердите статус самозанятого.'); return; }
     if (files.some(file => file.size > 10 * 1024 * 1024)) { setError('Размер каждого документа не должен превышать 10 МБ.'); return; }
     setBusy(true); setError('');
     try { await resubmitApplication(details, files); setFiles([]); await load(); }
@@ -65,6 +66,7 @@ export function CoachApplicationGate() {
           <section className={styles.panel}><h2>Сведения из анкеты</h2><div className={styles.details}>
             <div><span>Вид спорта</span><strong>{data.sport}</strong></div><div><span>Квалификация</span><strong>{data.qualification}</strong></div>
             <div><span>Опыт</span><strong>{data.experience}</strong></div>{data.about && <div><span>О себе</span><strong>{data.about}</strong></div>}
+            <div><span>ИНН</span><strong>{data.inn ?? 'Не указан'}</strong></div><div><span>Самозанятость</span><strong>{data.self_employed_confirmed ? 'Вы подтвердили статус' : 'Не подтверждена'}</strong></div>
           </div></section>
           <section className={styles.panel}><h2>Приложенные документы</h2><p className={styles.muted}>Файлы доступны только вам и администраторам. В публичном профиле они не появятся.</p>
             <ul className={styles.documents}>{data.documents.map(doc => <li key={doc.id}><a href={`/api/coach-applications/documents/${doc.id}`}>{doc.filename}</a></li>)}</ul>
@@ -76,6 +78,8 @@ export function CoachApplicationGate() {
             <label>Опыт <textarea required minLength={2} maxLength={2000} value={details.experience} onChange={e => setDetails({ ...details, experience: e.target.value })} /></label>
             <label>О себе <textarea maxLength={2000} value={details.about} onChange={e => setDetails({ ...details, about: e.target.value })} /></label>
             <label>Ссылки HTTPS, по одной в строке <textarea value={details.links.join('\n')} onChange={e => setDetails({ ...details, links: e.target.value.split('\n').map(v => v.trim()).filter(Boolean) })} /></label>
+            <label>ИНН (12 цифр) <input required inputMode="numeric" autoComplete="off" pattern="[0-9]{12}" maxLength={12} value={details.inn} onChange={e => setDetails({ ...details, inn: e.target.value })} /></label>
+            <label className={styles.confirmation}><input type="checkbox" required checked={details.self_employed_confirmed} onChange={e => setDetails({ ...details, self_employed_confirmed: e.target.checked })} />Подтверждаю, что зарегистрирован(а) как самозанятый(ая)</label>
             <div><span>Новые документы, если нужны (до 10 МБ каждый)</span><MultiFilePicker label="Новые документы" accept=".pdf,.jpg,.jpeg,.png,.webp" files={files} onSelect={setFiles} hint="PDF, JPG, PNG или WebP" /></div>
           </div><button className={styles.primary} disabled={busy}>{busy ? 'Отправляем…' : 'Отправить повторно'}</button></form>}
         </>}
