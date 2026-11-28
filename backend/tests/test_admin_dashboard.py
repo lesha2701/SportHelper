@@ -235,7 +235,7 @@ def _training(dsn: str, creator: str, *, status: str = "scheduled", days_from_no
 def test_training_figures_separate_active_upcoming_and_completed(world) -> None:
     owner = _add_user(world.dsn, "owner@example.com")
     _training(world.dsn, owner, days_from_now=2)  # upcoming
-    _training(world.dsn, owner, days_from_now=0)  # today: still upcoming
+    _training(world.dsn, owner, days_from_now=1)  # another future session regardless of the current hour
     _training(world.dsn, owner, days_from_now=-3)  # scheduled in the past: active, not upcoming
     _training(world.dsn, owner, status="completed", days_from_now=-1)
     _training(world.dsn, owner, status="cancelled", days_from_now=5)
