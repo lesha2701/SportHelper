@@ -5,6 +5,7 @@ import type { Role } from "../../types/user";
 import { loginUrl, safeNext, useLocation } from "../../router";
 import { Link } from "../Link";
 import { Icon } from "../shared/Icon";
+import { MultiFilePicker } from "../shared/FilePicker";
 import { AuthLayout } from "./AuthLayout";
 import { CheckEmailScreen } from "./CheckEmailScreen";
 import { Checkbox, Notice, PASSWORD_MIN_LENGTH, PasswordField, RequiredMark, SubmitButton, TextField } from "./fields";
@@ -275,7 +276,10 @@ export function RegisterPage() {
             <TextField label="ИНН" required inputMode="numeric" autoComplete="off" maxLength={12} pattern="[0-9]{12}" value={coachDetails.inn} onChange={(e) => setCoachDetails({ ...coachDetails, inn: e.target.value })} disabled={submitting} hint="12 цифр. ИНН увидят только вы и администраторы при проверке заявки." />
             <Checkbox required checked={coachDetails.self_employed_confirmed} onChange={(checked) => setCoachDetails({ ...coachDetails, self_employed_confirmed: checked })} disabled={submitting}>Подтверждаю, что зарегистрирован(а) как самозанятый(ая)</Checkbox>
             <p className={styles.requiredHint}>Администратор проверит статус вручную. Если он не подтвердится, заявку можно будет исправить и отправить повторно.</p>
-            <label><span className={styles.label}>Документы<RequiredMark /> (PDF, JPG, PNG, WebP; до 3 файлов по 10 МБ)</span><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setCoachDocuments(Array.from(e.target.files ?? []))} disabled={submitting} /></label>
+            <div className={styles.field}>
+              <span className={styles.label}>Документы<RequiredMark /> (PDF, JPG, PNG, WebP; до 3 файлов по 10 МБ)</span>
+              <MultiFilePicker label="Документы" accept=".pdf,.jpg,.jpeg,.png,.webp" files={coachDocuments} onSelect={setCoachDocuments} disabled={submitting} hint="Выберите документы о квалификации" />
+            </div>
             {errors.coach && <p role="alert">{errors.coach}</p>}
           </section>
         )}
