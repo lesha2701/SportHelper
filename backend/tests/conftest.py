@@ -140,6 +140,7 @@ def client(monkeypatch: pytest.MonkeyPatch):
     import app.repositories.matches as matches_module
     import app.repositories.metrics as metrics_module
     import app.repositories.notifications as notifications_module
+    import app.repositories.personal_stats as personal_stats_module
     import app.repositories.reports as reports_module
     import app.repositories.task_templates as task_templates_module
     import app.repositories.tasks as tasks_module
@@ -1528,6 +1529,22 @@ def client(monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(training_workouts_module, "get_workout", fake_get_workout)
     monkeypatch.setattr(training_workouts_module, "upsert_workout", fake_upsert_workout)
+
+    async def fake_list_training_history(conn, user_id):
+        rows = []
+        for training in trainings_store.values():
+            if training.get("created_by") != user_id or training.get("type") != "personal" or training.get("deleted_at"):
+                continue
+            workout = workouts_store.get((training["id"], user_id))
+            rows.append({
+                "training_date": training["training_date"], "start_time": training["start_time"],
+                "duration_minutes": training["duration_minutes"], "status": training["status"],
+                "workout_data": {"exercises": workout["exercises"]} if workout else None,
+                "workout_finished_at": workout.get("finished_at") if workout else None,
+            })
+        return rows
+
+    monkeypatch.setattr(personal_stats_module, "list_training_history", fake_list_training_history)
 
     reports_store: dict = {}  # training_id -> dict
 

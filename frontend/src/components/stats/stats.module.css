@@ -169,3 +169,66 @@
   border-color: var(--color-primary);
   background: var(--color-surface-alt);
 }
+
+.section { display: grid; gap: 16px; margin-top: 18px; }
+.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.sectionHeading h2 { margin: 5px 0 0; font: 500 clamp(27px, 3vw, 38px)/1.1 var(--font-display); color: var(--color-text); }
+.eyebrow, .cardKicker { color: var(--color-link); font: 700 11px/1.3 var(--font-body); letter-spacing: .11em; text-transform: uppercase; }
+.card { min-width: 0; padding: clamp(20px, 3vw, 30px); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.progressGrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 16px; }
+.rhythmGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.weekCard { grid-column: 1 / -1; }
+.action { border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: transparent; color: var(--color-text); min-height: 42px; padding: 0 16px; font: 600 13px var(--font-body); cursor: pointer; }
+.action:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.selectorLabel { display: block; margin-bottom: 7px; color: var(--color-text-secondary); font-size: 13px; }
+.selector { max-width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--color-border-strong); border-radius: 10px; background: var(--color-surface-alt); color: var(--color-text); font: 600 14px var(--font-body); }
+.metricSummary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 26px; }
+.metricSummary strong, .recordValue, .heroNumber { font: 500 clamp(38px, 5vw, 56px)/1 var(--font-display); color: var(--color-text); }
+.metricSummary small, .recordValue small { font: 500 18px var(--font-body); }
+.metricSummary span, .note { color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
+.note { margin: 10px 0 0; }
+.metricChart { display: block; width: 100%; height: auto; margin-top: 20px; overflow: visible; }
+.chartFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; color: var(--color-text-secondary); font-size: 12px; }
+.chartFooter strong { color: var(--color-primary); font-size: 14px; }
+.recordCard { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.recordCard > span:not(.cardKicker) { font-size: 17px; font-weight: 600; }
+.recordValue { margin-top: 26px; }
+.moreRecords { align-self: stretch; margin-top: auto; padding-top: 18px; display: grid; gap: 9px; }
+.moreRecords > div, .exerciseList > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px solid var(--color-border); padding-top: 9px; font-size: 13px; }
+.moreRecords strong, .exerciseList strong { color: var(--color-text); }
+.empty { max-width: 520px; padding: 20px 0; }
+.empty strong { color: var(--color-text); font: 500 27px/1.15 var(--font-display); }
+.empty p { color: var(--color-text-secondary); font-size: 14px; line-height: 1.5; }
+.numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 22px; }
+.numbers > div { min-width: 0; display: grid; align-content: start; gap: 4px; }
+.numbers strong { font: 500 clamp(26px, 3vw, 36px)/1.1 var(--font-display); color: var(--color-text); }
+.numbers span { color: var(--color-text-secondary); font-size: 12px; line-height: 1.35; }
+.exerciseList { margin-top: 28px; }
+.exerciseList h3, .weekHead h3 { margin: 0 0 14px; font: 500 21px var(--font-display); }
+.heroNumber { display: block; margin-top: 16px; }
+.monthCompare { display: flex; align-items: center; gap: clamp(16px, 3vw, 34px); margin: 20px 0; }
+.monthCompare > div { display: grid; gap: 3px; }
+.monthCompare strong { font: 500 43px/1 var(--font-display); color: var(--color-text); }
+.monthCompare span:not(.monthArrow) { font-size: 12px; color: var(--color-text-secondary); }
+.monthArrow { color: var(--color-primary); font-size: 24px; }
+.monthMessage { margin: 0; color: var(--color-text); font-weight: 600; font-size: 14px; }
+.streak { display: flex; align-items: baseline; gap: 8px; margin-top: 28px; }
+.streak strong { color: var(--color-primary); font: 500 43px/1 var(--font-display); }
+.streak span:last-child { color: var(--color-text-secondary); font-size: 13px; }
+.weekHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.weekHead > span { color: var(--color-text-secondary); font-size: 12px; }
+.weekChart { height: 178px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(8px, 2vw, 24px); }
+.weekColumn { min-width: 0; display: grid; grid-template-rows: 20px 1fr 20px; justify-items: center; gap: 4px; font-size: 12px; color: var(--color-text-secondary); }
+.weekTrack { width: min(100%, 54px); height: 100%; display: flex; align-items: flex-end; border-radius: 8px; background: var(--color-surface-alt); overflow: hidden; }
+.weekTrack > div { width: 100%; border-radius: 8px; background: var(--color-primary); }
+.weekColumn small { white-space: nowrap; font-size: 11px; }
+
+@media (max-width: 700px) {
+  .sectionHeading { align-items: flex-start; flex-direction: column; }
+  .progressGrid, .rhythmGrid { grid-template-columns: 1fr; }
+  .weekCard { grid-column: auto; }
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weekChart { gap: 5px; }
+  .weekColumn small { font-size: 9px; }
+  .chartFooter { font-size: 11px; }
+}

@@ -52,6 +52,41 @@ class MatchHistoryEntryOut(BaseModel):
     team_name: str | None
 
 
+class WeeklyTrainingOut(BaseModel):
+    week_start: date
+    sessions: int
+    minutes: int
+
+
+class WorkoutExerciseFrequencyOut(BaseModel):
+    name: str
+    sessions: int
+
+
+class WorkoutContentsOut(BaseModel):
+    sessions: int
+    exercises: int
+    sets: int
+    reps: int
+    volume_kg: float
+    seconds: int
+    meters: float
+    top_exercises: list[WorkoutExerciseFrequencyOut]
+
+
+class PersonalOverviewOut(BaseModel):
+    completed_count: int
+    total_minutes: int
+    average_duration_minutes: int
+    average_per_week: float
+    active_days_this_month: int
+    this_month_count: int
+    previous_month_count: int
+    weekly_streak: int
+    weekly: list[WeeklyTrainingOut]
+    workout: WorkoutContentsOut
+
+
 class PlayerStatsOut(BaseModel):
     trainings_attended: int
     trainings_total: int
@@ -67,3 +102,4 @@ class PlayerStatsOut(BaseModel):
     coach_comments: list[CoachCommentOut]
     metrics: list[MetricOut]
     personal_records: list[PersonalRecordOut]
+    personal_overview: PersonalOverviewOut
