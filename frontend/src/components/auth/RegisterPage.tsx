@@ -7,13 +7,13 @@ import { Link } from "../Link";
 import { Icon } from "../shared/Icon";
 import { AuthLayout } from "./AuthLayout";
 import { CheckEmailScreen } from "./CheckEmailScreen";
-import { Notice, PASSWORD_MIN_LENGTH, PasswordField, RequiredMark, SubmitButton, TextField } from "./fields";
+import { Checkbox, Notice, PASSWORD_MIN_LENGTH, PasswordField, RequiredMark, SubmitButton, TextField } from "./fields";
 import { looksLikeEmail, toFormError } from "./authForm";
 import { ConsentChecks, type ConsentState } from "./ConsentChecks";
 import { CONSENTS_BY_ROLE, DOCUMENTS, type ConsentKey } from "../../legal/documents";
 import styles from "./auth.module.css";
 
-type FieldErrors = Partial<Record<"firstName" | "email" | "password" | "passwordConfirm" | "role", string>>;
+type FieldErrors = Partial<Record<"firstName" | "email" | "password" | "passwordConfirm" | "role" | "coach", string>>;
 
 const SERVER_FIELD: Record<string, keyof FieldErrors> = {
   first_name: "firstName",
@@ -38,7 +38,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [role, setRole] = useState<Role | null>(null);
-  const [coachDetails, setCoachDetails] = useState<ApplicationDetails>({ sport: "", qualification: "", experience: "", about: "", links: [] });
+  const [coachDetails, setCoachDetails] = useState<ApplicationDetails>({ sport: "", qualification: "", experience: "", about: "", links: [], inn: "", self_employed_confirmed: false });
   const [coachDocuments, setCoachDocuments] = useState<File[]>([]);
   const [consents, setConsents] = useState<ConsentState>({});
   const [consentErrors, setConsentErrors] = useState<Partial<Record<ConsentKey, string>>>({});
@@ -74,13 +74,18 @@ export function RegisterPage() {
     if (password !== passwordConfirm) found.passwordConfirm = "Пароли не совпадают.";
     if (!role) found.role = "Выберите, кто вы: игрок или тренер.";
     if (role === 'coach' && (!coachDetails.sport.trim() || !coachDetails.qualification.trim() || !coachDetails.experience.trim() || !coachDocuments.length)) {
-      found.role = 'Заполните анкету тренера и приложите документ.';
+      found.coach = 'Заполните анкету тренера и приложите документ.';
     }
     if (role === 'coach' && (coachDocuments.length > 3 || coachDocuments.some(file => file.size > 10 * 1024 * 1024))) {
-      found.role = 'Приложите не более трёх файлов размером до 10 МБ каждый.';
+      found.coach = 'Приложите не более трёх файлов размером до 10 МБ каждый.';
     }
     if (role === 'coach' && (coachDetails.links.length > 5 || coachDetails.links.some(link => !/^https:\/\/[^\s/]+/i.test(link)))) {
-      found.role = 'Укажите не более пяти ссылок, каждая должна начинаться с https://.';
+      found.coach = 'Укажите не более пяти ссылок, каждая должна начинаться с https://.';
+    }
+    if (role === 'coach' && !/^\d{12}$/.test(coachDetails.inn)) {
+      found.coach = 'Укажите ИНН физического лица: 12 цифр.';
+    } else if (role === 'coach' && !coachDetails.self_employed_confirmed) {
+      found.coach = 'Подтвердите статус самозанятого.';
     }
     return found;
   };
@@ -267,8 +272,11 @@ export function RegisterPage() {
             <label><span className={styles.label}>Опыт работы<RequiredMark /></span><textarea required maxLength={2000} value={coachDetails.experience} onChange={(e) => setCoachDetails({ ...coachDetails, experience: e.target.value })} disabled={submitting} /></label>
             <label><span className={styles.label}>О себе</span><textarea maxLength={2000} value={coachDetails.about} onChange={(e) => setCoachDetails({ ...coachDetails, about: e.target.value })} disabled={submitting} /></label>
             <label><span className={styles.label}>Ссылки на сведения о вас (по одной HTTPS-ссылке в строке)</span><textarea value={coachDetails.links.join('\n')} onChange={(e) => setCoachDetails({ ...coachDetails, links: e.target.value.split('\n').map(v => v.trim()).filter(Boolean) })} disabled={submitting} /></label>
+            <TextField label="ИНН" required inputMode="numeric" autoComplete="off" maxLength={12} pattern="[0-9]{12}" value={coachDetails.inn} onChange={(e) => setCoachDetails({ ...coachDetails, inn: e.target.value })} disabled={submitting} hint="12 цифр. ИНН увидят только вы и администраторы при проверке заявки." />
+            <Checkbox required checked={coachDetails.self_employed_confirmed} onChange={(checked) => setCoachDetails({ ...coachDetails, self_employed_confirmed: checked })} disabled={submitting}>Подтверждаю, что зарегистрирован(а) как самозанятый(ая)</Checkbox>
+            <p className={styles.requiredHint}>Администратор проверит статус вручную. Если он не подтвердится, заявку можно будет исправить и отправить повторно.</p>
             <label><span className={styles.label}>Документы<RequiredMark /> (PDF, JPG, PNG, WebP; до 3 файлов по 10 МБ)</span><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(e) => setCoachDocuments(Array.from(e.target.files ?? []))} disabled={submitting} /></label>
-            {errors.role && <p role="alert">{errors.role}</p>}
+            {errors.coach && <p role="alert">{errors.coach}</p>}
           </section>
         )}
 

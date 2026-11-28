@@ -36,4 +36,4 @@ def parse_details(raw: str) -> ApplicationDetails:
     try:
         return ApplicationDetails.model_validate(json.loads(raw))
     except (ValueError, TypeError) as exc:
-        raise APIError('Проверьте сведения о квалификации.', code='invalid_application', status_code=422) from exc
+        raise APIError('Проверьте анкету тренера, ИНН и подтверждение самозанятости.', code='invalid_application', status_code=422) from exc

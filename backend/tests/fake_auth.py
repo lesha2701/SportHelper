@@ -95,7 +95,8 @@ def install(monkeypatch: pytest.MonkeyPatch, store: FakeAuthStore) -> None:
             "id": uuid4(), "user_id": user_id, "status": "pending",
             "sport": details.sport, "qualification": details.qualification,
             "experience": details.experience, "about": details.about,
-            "links": details.links, "files": files, "admin_note": None, "resubmit_after": None,
+            "links": details.links, "inn": details.inn, "self_employed_confirmed": details.self_employed_confirmed,
+            "files": files, "admin_note": None, "resubmit_after": None,
             "created_at": _now(), "updated_at": _now(),
         }
 

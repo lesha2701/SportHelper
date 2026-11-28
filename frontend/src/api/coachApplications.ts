@@ -1,6 +1,7 @@
 import { apiRequest, apiUpload } from './client';
-export interface ApplicationDetails { sport: string; qualification: string; experience: string; about: string; links: string[] }
-export interface Application extends ApplicationDetails {
+export interface ApplicationDetails { sport: string; qualification: string; experience: string; about: string; links: string[]; inn: string; self_employed_confirmed: boolean }
+export interface Application extends Omit<ApplicationDetails, 'inn'> {
+  inn: string | null;
   id: string; user_id: string; status: 'pending' | 'needs_info' | 'approved' | 'rejected';
   admin_note: string | null; resubmit_after: string | null; created_at: string; updated_at: string;
   email: string | null; first_name: string | null; last_name: string | null;

@@ -71,6 +71,7 @@ function fillCoachEvidence() {
   type("Вид спорта", "Теннис");
   type(/Квалификация/, "Лицензия тренера");
   type(/Опыт работы/, "Три года работы");
+  type("ИНН", "770373336381");
   fireEvent.change(screen.getByLabelText(/Документы/), { target: { files: [new File(["%PDF-1.4"], "license.pdf", { type: "application/pdf" })] } });
 }
 
@@ -138,10 +139,24 @@ describe("registration form", () => {
         { key: "data_dissemination", documents: [{ key: "consent-coach-dissemination", version: "2026-10-20" }] },
       ],
       next: null,
-      coachDetails: { sport: "Теннис", qualification: "Лицензия тренера", experience: "Три года работы", about: "", links: [] },
+      coachDetails: { sport: "Теннис", qualification: "Лицензия тренера", experience: "Три года работы", about: "", links: [], inn: "770373336381", self_employed_confirmed: true },
       coachDocuments: [expect.objectContaining({ name: "license.pdf" })],
     });
     expect(screen.getByText("alice@example.com")).toBeTruthy();
+  });
+
+  it("requires a coach's self-employment declaration before sending registration", () => {
+    render(<RegisterPage />);
+    chooseRole(/Я тренер/);
+    fillRegistration();
+    fillCoachEvidence();
+    tickAll();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Подтверждаю, что зарегистрирован/ }));
+
+    click("Зарегистрироваться");
+
+    expect(api.register).not.toHaveBeenCalled();
+    expect(screen.getByText("Подтвердите статус самозанятого.")).toBeTruthy();
   });
 
   it("confirms a coach's email with the mailed code without asking for the password again", async () => {
@@ -274,12 +289,12 @@ describe("registration form", () => {
     expect(form.getByRole("link", { name: /Пользовательское соглашение/ }).getAttribute("target")).toBe("_blank");
   });
 
-  it("gives a coach exactly three boxes, none ticked, linked to their documents", () => {
+  it("asks for self-employment confirmation alongside the three legal consents", () => {
     render(<RegisterPage />);
     chooseRole(/Я тренер/);
 
     const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
-    expect(boxes).toHaveLength(3);
+    expect(boxes).toHaveLength(4);
     expect(boxes.every((box) => !box.checked)).toBe(true);
     const href = (name: RegExp) => screen.getByRole("link", { name }).getAttribute("href");
     expect(href(/Оферты для тренеров/)).toBe("/coach-offer");
@@ -296,8 +311,8 @@ describe("registration form", () => {
     fillRegistration();
     chooseRole(/Я тренер/);
     const boxes = screen.getAllByRole("checkbox");
-    fireEvent.click(boxes[0]!);
     fireEvent.click(boxes[1]!);
+    fireEvent.click(boxes[2]!);
 
     click("Зарегистрироваться");
 

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 
 Status = Literal['pending', 'needs_info', 'approved', 'rejected']
 
-class ApplicationDetails(BaseModel):
+class ApplicationFields(BaseModel):
     sport: str = Field(min_length=2, max_length=100)
     qualification: str = Field(min_length=2, max_length=1000)
     experience: str = Field(min_length=2, max_length=2000)
@@ -40,6 +40,12 @@ class ApplicationDetails(BaseModel):
             result.append(value)
         return result
 
+class ApplicationDetails(ApplicationFields):
+    # A coach is a natural person; their INN has twelve digits. The declaration
+    # is mandatory, while the actual tax status is reviewed by an administrator.
+    inn: str = Field(pattern=r'^\d{12}$')
+    self_employed_confirmed: Literal[True]
+
 class DecisionIn(BaseModel):
     action: Literal['approve', 'needs_info', 'reject']
     note: str = Field(default='', max_length=2000)
@@ -50,7 +56,11 @@ class DocumentOut(BaseModel):
     mime_type: str
     created_at: datetime
 
-class ApplicationOut(ApplicationDetails):
+class ApplicationOut(ApplicationFields):
+    # Older applications may predate the tax-status question. They cannot be
+    # approved until the applicant supplies both fields on resubmission.
+    inn: str | None = None
+    self_employed_confirmed: bool = False
     id: UUID
     user_id: UUID
     status: Status

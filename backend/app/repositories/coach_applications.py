@@ -7,9 +7,10 @@ async def replace_unverified(conn: asyncpg.Connection, user_id: UUID, details, f
     """Called inside the registration transaction; a new unverified signup replaces an old draft."""
     await conn.execute('DELETE FROM coach_applications WHERE user_id=$1', user_id)
     row = await conn.fetchrow(
-        "INSERT INTO coach_applications(user_id,sport,qualification,experience,about,links,status) "
-        "VALUES($1,$2,$3,$4,$5,$6,'pending') RETURNING id",
+        "INSERT INTO coach_applications(user_id,sport,qualification,experience,about,links,inn,self_employed_confirmed,status) "
+        "VALUES($1,$2,$3,$4,$5,$6,$7,$8,'pending') RETURNING id",
         user_id, details.sport, details.qualification, details.experience, details.about, details.links,
+        details.inn, details.self_employed_confirmed,
     )
     await add_documents(conn, row['id'], files)
     await record(conn, row['id'], user_id, 'submitted')

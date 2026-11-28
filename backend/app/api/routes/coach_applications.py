@@ -28,13 +28,14 @@ def _document_response(row: dict) -> Response:
     })
 
 @router.get('/mine', response_model=ApplicationOut | None)
-async def mine(ctx: AuthContext = Depends(get_auth_context), conn: asyncpg.Connection = Depends(get_db)):
+async def mine(response: Response, ctx: AuthContext = Depends(get_auth_context), conn: asyncpg.Connection = Depends(get_db)):
+    response.headers['Cache-Control'] = 'private, no-store'
     row = await repo.get_for_user(conn, ctx.user['id'])
     return await _out(conn, row) if row else None
 
 @router.post('/mine/resubmit', response_model=ApplicationOut)
 async def resubmit(
-    details: str = Form(...), documents: list[UploadFile] = File(default_factory=list),
+    response: Response, details: str = Form(...), documents: list[UploadFile] = File(default_factory=list),
     ctx: AuthContext = Depends(get_auth_context), conn: asyncpg.Connection = Depends(get_db),
 ):
     parsed = service.parse_details(details)
@@ -50,10 +51,10 @@ async def resubmit(
         count = await conn.fetchval('SELECT count(*) FROM coach_application_documents WHERE application_id=$1', row['id'])
         if count + len(files) > 10:
             raise APIError('К заявке можно приложить не более десяти документов. Свяжитесь с поддержкой.', code='document_limit', status_code=422)
-        await conn.execute('UPDATE coach_applications SET sport=$2,qualification=$3,experience=$4,about=$5,links=$6,status=\'pending\',admin_note=NULL,resubmit_after=NULL,decided_by=NULL,decided_at=NULL,updated_at=now() WHERE id=$1', row['id'], parsed.sport, parsed.qualification, parsed.experience, parsed.about, parsed.links)
+        await conn.execute('UPDATE coach_applications SET sport=$2,qualification=$3,experience=$4,about=$5,links=$6,inn=$7,self_employed_confirmed=$8,status=\'pending\',admin_note=NULL,resubmit_after=NULL,decided_by=NULL,decided_at=NULL,updated_at=now() WHERE id=$1', row['id'], parsed.sport, parsed.qualification, parsed.experience, parsed.about, parsed.links, parsed.inn, parsed.self_employed_confirmed)
         await repo.add_documents(conn, row['id'], files)
         await repo.record(conn, row['id'], ctx.user['id'], 'resubmitted')
-    return await mine(ctx, conn)
+    return await mine(response, ctx, conn)
 
 @router.get('/documents/{document_id}')
 async def my_document(document_id: UUID, ctx: AuthContext = Depends(get_auth_context), conn: asyncpg.Connection = Depends(get_db)):
@@ -96,6 +97,8 @@ async def decide(
             raise NotFoundError('Заявка не найдена')
         if row['status'] != 'pending':
             raise APIError('Заявка уже обработана.', code='bad_transition', status_code=409)
+        if new_status == 'approved' and (not row['inn'] or not row['self_employed_confirmed']):
+            raise APIError('Попросите тренера указать ИНН и подтвердить статус самозанятого.', code='tax_status_required', status_code=409)
         cooldown = datetime.now(timezone.utc) + timedelta(days=30) if new_status == 'rejected' else None
         if new_status == 'approved':
             # Build the editable coach profile from the reviewed application.
