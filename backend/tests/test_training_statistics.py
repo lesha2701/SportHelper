@@ -145,6 +145,31 @@ def test_a_personal_training_marked_held_counts_for_the_athlete(logged_in_client
     assert client.get(f"/api/players/{me}/stats", headers=_headers(token)).json()["personal_trainings_count"] == 1
 
 
+def test_personal_stats_include_saved_workout_contents(logged_in_client) -> None:
+    client, token = logged_in_client
+    created = client.post("/api/trainings/personal", headers=_headers(token), json=_payload(_YESTERDAY))
+    assert created.status_code == 200, created.text
+    training = created.json()[0]
+    saved = client.put(f"/api/trainings/{training['id']}/workout", headers=_headers(token), json={
+        "exercises": [{"name": "Приседание", "metric": "reps", "sets": [
+            {"reps": 12, "weight_kg": 20, "done": True},
+            {"reps": 12, "weight_kg": 20, "done": False},
+        ]}],
+        "finished_at": "2026-11-28T19:00:00+00:00",
+    })
+    assert saved.status_code == 200, saved.text
+
+    user_id = client.get("/api/auth/me", headers=_headers(token)).json()["id"]
+    response = client.get(f"/api/players/{user_id}/stats", headers=_headers(token))
+    assert response.status_code == 200, response.text
+    overview = response.json()["personal_overview"]
+    assert overview["completed_count"] == 1
+    assert overview["workout"]["sets"] == 1
+    assert overview["workout"]["reps"] == 12
+    assert overview["workout"]["volume_kg"] == 240
+    assert overview["workout"]["top_exercises"] == [{"name": "Приседание", "sessions": 1}]
+
+
 async def test_the_background_pass_marks_members_present_on_trainings_that_took_place_unattended(logged_in_client, login_as) -> None:
     from app.services import background
 

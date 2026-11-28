@@ -10,6 +10,7 @@ from app.api.deps import get_current_user, get_db
 from app.core.exceptions import ForbiddenError
 from app.repositories import matches as matches_repo
 from app.repositories import metrics as metrics_repo
+from app.repositories import personal_stats as personal_stats_repo
 from app.repositories import reports as reports_repo
 from app.repositories import tasks as tasks_repo
 from app.repositories import teams as teams_repo
@@ -22,6 +23,7 @@ from app.schemas.stats import (
     PlayerStatsOut,
     TeamStatsOut,
 )
+from app.services import personal_stats as personal_stats_service
 
 router = APIRouter(prefix="/api", tags=["stats"])
 
@@ -114,16 +116,17 @@ def _compute_streak(attendance_rows: list[dict]) -> int:
 
 
 def _personal_records(metrics: list[dict]) -> list[PersonalRecordOut]:
-    best: dict[str, dict] = {}
+    best: dict[tuple[str, str | None], dict] = {}
     for m in metrics:
-        current = best.get(m["name"])
+        key = (m["name"], m["unit"])
+        current = best.get(key)
         if current is None:
-            best[m["name"]] = m
+            best[key] = m
             continue
         if m["higher_is_better"] and m["value"] > current["value"]:
-            best[m["name"]] = m
+            best[key] = m
         elif not m["higher_is_better"] and m["value"] < current["value"]:
-            best[m["name"]] = m
+            best[key] = m
     return [
         PersonalRecordOut(
             name=m["name"],
@@ -146,7 +149,8 @@ async def get_player_stats(
         raise ForbiddenError("you do not have access to this player's statistics")
 
     attendance = await trainings_repo.player_attendance_summary(conn, user_id)
-    training_counts = await trainings_repo.player_training_counts(conn, user_id)
+    personal_rows = await personal_stats_repo.list_training_history(conn, user_id)
+    personal_overview = personal_stats_service.build_overview(personal_rows)
     task_summary = await tasks_repo.player_task_summary(conn, user_id)
     streak_rows = await trainings_repo.player_attendance_history(conn, user_id)
     match_history = await matches_repo.player_match_history(conn, user_id)
@@ -165,11 +169,11 @@ async def get_player_stats(
 
     return PlayerStatsOut(
         trainings_attended=team_trainings_present,
-        trainings_total=team_trainings_total + training_counts["personal_count"],
+        trainings_total=team_trainings_total + personal_overview.completed_count,
         attendance_rate=_attendance_rate(team_trainings_present, team_trainings_total),
-        training_minutes=attendance["minutes_present"] + training_counts["personal_minutes"],
+        training_minutes=attendance["minutes_present"] + personal_overview.total_minutes,
         team_trainings_count=team_trainings_total,
-        personal_trainings_count=training_counts["personal_count"],
+        personal_trainings_count=personal_overview.completed_count,
         activity_streak=_compute_streak(streak_rows),
         tasks_total=task_summary["total"],
         tasks_completed=task_summary["completed"],
@@ -178,4 +182,5 @@ async def get_player_stats(
         coach_comments=[CoachCommentOut(**c) for c in comments],
         metrics=[MetricOut(**m) for m in metrics],
         personal_records=_personal_records(metrics),
+        personal_overview=personal_overview,
     )

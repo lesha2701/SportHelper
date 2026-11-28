@@ -16,10 +16,10 @@ import profileStyles from "../profile/profile.module.css";
 import styles from "../teams/teams.module.css";
 import dashStyles from "../dashboard/dashboard.module.css";
 import statsStyles from "./stats.module.css";
-import { navigateApp } from "../../appNav";
 import { pluralize } from "../../lib/plural";
 import { TEAM_FEATURES_VISIBLE } from "../../featureVisibility";
 import { TitleWithBack } from "../shared/BackArrow";
+import { ContentSection, ProgressSection, RhythmSection } from "./PersonalStatsOverview";
 
 const RING_RADIUS = 68;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -101,19 +101,22 @@ export function PlayerStatsScreen({ token, userId, onBack }: { token: string; us
     }
   };
 
-  const hasActivity =
-    stats.personalTrainingsCount > 0 || stats.metrics.length > 0 || (TEAM_FEATURES_VISIBLE && (stats.trainingsTotal > 0 || stats.tasksTotal > 0 || stats.matchesHistory.length > 0));
-
   return (
     <div className={styles.screen}>
       <TitleWithBack onBack={onBack}>
         <h1 className={profileStyles.pageHeading}>Статистика</h1>
       </TitleWithBack>
 
+      <ProgressSection metrics={stats.metrics} records={stats.personalRecords} onAdd={() => {
+        setAddingMetric(true);
+        window.setTimeout(() => document.getElementById("metric-records")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+      }} />
+      <ContentSection overview={stats.personalOverview} />
+      <RhythmSection overview={stats.personalOverview} />
+
       <div className={dashStyles.bento}>
-        {hasActivity ? (
-          <>
-        {TEAM_FEATURES_VISIBLE && <div className={`${statsStyles.ringCard} ${dashStyles.span5}`}>
+        {TEAM_FEATURES_VISIBLE && <>
+        <div className={`${statsStyles.ringCard} ${dashStyles.span5}`}>
           <div className={statsStyles.ringWrap}>
             <svg width="150" height="150" viewBox="0 0 150 150" className={statsStyles.ringSvg}>
               <circle cx="75" cy="75" r={RING_RADIUS} fill="none" stroke="var(--color-border-strong)" strokeWidth="14" />
@@ -139,28 +142,14 @@ export function PlayerStatsScreen({ token, userId, onBack }: { token: string; us
               {pluralize(stats.teamTrainingsCount, "тренировки", "тренировок", "тренировок")}
             </span>
           </div>
-        </div>}
+        </div>
 
         <div className={`${dashStyles.kpiRow} ${dashStyles.span7}`}>
-          {TEAM_FEATURES_VISIBLE && <StatTile value={stats.activityStreak} label="Серия подряд" />}
-          {TEAM_FEATURES_VISIBLE && <StatTile value={`${stats.tasksCompleted}/${stats.tasksTotal}`} label="Заданий выполнено" />}
-          {TEAM_FEATURES_VISIBLE && <StatTile value={`${Math.round(stats.trainingMinutes / 60)} ч`} label="Тренировочное время" />}
-          <StatTile value={stats.personalTrainingsCount} label="Личных тренировок" />
+          <StatTile value={stats.activityStreak} label="Серия подряд" />
+          <StatTile value={`${stats.tasksCompleted}/${stats.tasksTotal}`} label="Заданий выполнено" />
+          <StatTile value={`${Math.round(stats.trainingMinutes / 60)} ч`} label="Тренировочное время" />
         </div>
-          </>
-        ) : (
-          <div className={`${dashStyles.card} ${dashStyles.span12}`}>
-            <h3 className={dashStyles.cardTitle}>Статистика появится позже</h3>
-            <p className={profileStyles.subtitle}>
-              Она соберётся после первых тренировок. Показатели можно добавлять и сейчас — ниже.
-            </p>
-            {userId === myUserId && (
-              <button type="button" className={profileStyles.buttonPrimary} onClick={() => navigateApp({ kind: "training-create" })}>
-                Запланировать тренировку
-              </button>
-            )}
-          </div>
-        )}
+          </>}
 
         {TEAM_FEATURES_VISIBLE && userId === myUserId && (
           <div className={`${statsStyles.aiCard} ${dashStyles.span4}`}>
@@ -182,24 +171,6 @@ export function PlayerStatsScreen({ token, userId, onBack }: { token: string; us
             >
               {aiLoading ? "Анализирую…" : aiRecommendation ? "Обновить разбор" : "Получить рекомендации"}
             </button>
-          </div>
-        )}
-
-        {stats.personalRecords.length > 0 && (
-          <div className={`${dashStyles.card} ${dashStyles.span4}`}>
-            <div className={dashStyles.cardHeader}>
-              <h3 className={dashStyles.cardTitle}>Личные рекорды</h3>
-            </div>
-            <div className={dashStyles.rowList}>
-              {stats.personalRecords.map((r) => (
-                <div key={r.name} className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>{r.name}</span>
-                  <span className={profileStyles.rowValue}>
-                    {r.value} {r.unit ?? ""}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
         )}
 
@@ -225,7 +196,7 @@ export function PlayerStatsScreen({ token, userId, onBack }: { token: string; us
           </div>
         )}
 
-        <div className={`${dashStyles.card} ${dashStyles.span8}`}>
+        <div id="metric-records" className={`${dashStyles.card} ${dashStyles.span8}`}>
           <div className={dashStyles.cardHeader}>
             <h3 className={dashStyles.cardTitle}>Показатели</h3>
             {!addingMetric && (

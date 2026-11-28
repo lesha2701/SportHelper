@@ -59,6 +59,29 @@ export interface PlayerStats {
   coachComments: CoachComment[];
   metrics: Metric[];
   personalRecords: PersonalRecord[];
+  personalOverview: PersonalOverview;
+}
+
+export interface PersonalOverview {
+  completedCount: number;
+  totalMinutes: number;
+  averageDurationMinutes: number;
+  averagePerWeek: number;
+  activeDaysThisMonth: number;
+  thisMonthCount: number;
+  previousMonthCount: number;
+  weeklyStreak: number;
+  weekly: { weekStart: string; sessions: number; minutes: number }[];
+  workout: {
+    sessions: number;
+    exercises: number;
+    sets: number;
+    reps: number;
+    volumeKg: number;
+    seconds: number;
+    meters: number;
+    topExercises: { name: string; sessions: number }[];
+  };
 }
 
 interface PlayerActivityDto {
@@ -120,6 +143,27 @@ export interface PlayerStatsDto {
   coach_comments: CoachCommentDto[];
   metrics: MetricDto[];
   personal_records: PersonalRecordDto[];
+  personal_overview: {
+    completed_count: number;
+    total_minutes: number;
+    average_duration_minutes: number;
+    average_per_week: number;
+    active_days_this_month: number;
+    this_month_count: number;
+    previous_month_count: number;
+    weekly_streak: number;
+    weekly: { week_start: string; sessions: number; minutes: number }[];
+    workout: {
+      sessions: number;
+      exercises: number;
+      sets: number;
+      reps: number;
+      volume_kg: number;
+      seconds: number;
+      meters: number;
+      top_exercises: { name: string; sessions: number }[];
+    };
+  };
 }
 
 function mapPlayerActivityDto(dto: PlayerActivityDto): PlayerActivity {
@@ -178,6 +222,27 @@ export function mapPlayerStatsDto(dto: PlayerStatsDto): PlayerStats {
     coachComments: dto.coach_comments.map((c) => ({ context: c.context, comment: c.comment, commentedAt: c.commented_at })),
     metrics: dto.metrics.map(mapMetricDto),
     personalRecords: dto.personal_records.map(mapPersonalRecordDto),
+    personalOverview: {
+      completedCount: dto.personal_overview.completed_count,
+      totalMinutes: dto.personal_overview.total_minutes,
+      averageDurationMinutes: dto.personal_overview.average_duration_minutes,
+      averagePerWeek: dto.personal_overview.average_per_week,
+      activeDaysThisMonth: dto.personal_overview.active_days_this_month,
+      thisMonthCount: dto.personal_overview.this_month_count,
+      previousMonthCount: dto.personal_overview.previous_month_count,
+      weeklyStreak: dto.personal_overview.weekly_streak,
+      weekly: dto.personal_overview.weekly.map((week) => ({ weekStart: week.week_start, sessions: week.sessions, minutes: week.minutes })),
+      workout: {
+        sessions: dto.personal_overview.workout.sessions,
+        exercises: dto.personal_overview.workout.exercises,
+        sets: dto.personal_overview.workout.sets,
+        reps: dto.personal_overview.workout.reps,
+        volumeKg: dto.personal_overview.workout.volume_kg,
+        seconds: dto.personal_overview.workout.seconds,
+        meters: dto.personal_overview.workout.meters,
+        topExercises: dto.personal_overview.workout.top_exercises.map((exercise) => ({ name: exercise.name, sessions: exercise.sessions })),
+      },
+    },
   };
 }
 

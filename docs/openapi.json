@@ -26700,6 +26700,66 @@
         ],
         "title": "PersonOut"
       },
+      "PersonalOverviewOut": {
+        "properties": {
+          "completed_count": {
+            "type": "integer",
+            "title": "Completed Count"
+          },
+          "total_minutes": {
+            "type": "integer",
+            "title": "Total Minutes"
+          },
+          "average_duration_minutes": {
+            "type": "integer",
+            "title": "Average Duration Minutes"
+          },
+          "average_per_week": {
+            "type": "number",
+            "title": "Average Per Week"
+          },
+          "active_days_this_month": {
+            "type": "integer",
+            "title": "Active Days This Month"
+          },
+          "this_month_count": {
+            "type": "integer",
+            "title": "This Month Count"
+          },
+          "previous_month_count": {
+            "type": "integer",
+            "title": "Previous Month Count"
+          },
+          "weekly_streak": {
+            "type": "integer",
+            "title": "Weekly Streak"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyTrainingOut"
+            },
+            "type": "array",
+            "title": "Weekly"
+          },
+          "workout": {
+            "$ref": "#/components/schemas/WorkoutContentsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed_count",
+          "total_minutes",
+          "average_duration_minutes",
+          "average_per_week",
+          "active_days_this_month",
+          "this_month_count",
+          "previous_month_count",
+          "weekly_streak",
+          "weekly",
+          "workout"
+        ],
+        "title": "PersonalOverviewOut"
+      },
       "PersonalRecordOut": {
         "properties": {
           "name": {
@@ -28029,6 +28089,9 @@
             },
             "type": "array",
             "title": "Personal Records"
+          },
+          "personal_overview": {
+            "$ref": "#/components/schemas/PersonalOverviewOut"
           }
         },
         "type": "object",
@@ -28046,7 +28109,8 @@
           "matches_history",
           "coach_comments",
           "metrics",
-          "personal_records"
+          "personal_records",
+          "personal_overview"
         ],
         "title": "PlayerStatsOut"
       },
@@ -33117,6 +33181,30 @@
         ],
         "title": "VerifyInspectOut"
       },
+      "WeeklyTrainingOut": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "sessions",
+          "minutes"
+        ],
+        "title": "WeeklyTrainingOut"
+      },
       "WithdrawalCreateIn": {
         "properties": {
           "amount_kopecks": {
@@ -33154,6 +33242,57 @@
           "password"
         ],
         "title": "WithdrawalCreateIn"
+      },
+      "WorkoutContentsOut": {
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          },
+          "exercises": {
+            "type": "integer",
+            "title": "Exercises"
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "volume_kg": {
+            "type": "number",
+            "title": "Volume Kg"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          },
+          "meters": {
+            "type": "number",
+            "title": "Meters"
+          },
+          "top_exercises": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExerciseFrequencyOut"
+            },
+            "type": "array",
+            "title": "Top Exercises"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions",
+          "exercises",
+          "sets",
+          "reps",
+          "volume_kg",
+          "seconds",
+          "meters",
+          "top_exercises"
+        ],
+        "title": "WorkoutContentsOut"
       },
       "WorkoutExercise": {
         "properties": {
@@ -33239,6 +33378,24 @@
           "name"
         ],
         "title": "WorkoutExercise"
+      },
+      "WorkoutExerciseFrequencyOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "sessions"
+        ],
+        "title": "WorkoutExerciseFrequencyOut"
       },
       "WorkoutSet": {
         "properties": {
