@@ -7,6 +7,7 @@ import { PlayerStatsScreen } from "../stats/PlayerStatsScreen";
 import { SKILL_LEVEL_LABELS } from "../../types/profile";
 import type { PlayerProfile } from "../../types/profile";
 import profileStyles from "../profile/profile.module.css";
+import { DetailProse } from "../profile/DetailProse";
 import styles from "./teams.module.css";
 import { years } from "../../lib/plural";
 
@@ -116,18 +117,8 @@ export function PlayerProfileView({
               <span className={profileStyles.rowValue}>{SKILL_LEVEL_LABELS[state.profile.level]}</span>
             </div>
           )}
-          {state.profile.goals && (
-            <div className={profileStyles.row}>
-              <span className={profileStyles.rowLabel}>Цели</span>
-              <span className={profileStyles.rowValue}>{state.profile.goals}</span>
-            </div>
-          )}
-          {state.profile.loadRestrictions && (
-            <div className={profileStyles.row}>
-              <span className={profileStyles.rowLabel}>Ограничения по нагрузке</span>
-              <span className={profileStyles.rowValue}>{state.profile.loadRestrictions}</span>
-            </div>
-          )}
+          {state.profile.goals && <DetailProse title="Цели">{state.profile.goals}</DetailProse>}
+          {state.profile.loadRestrictions && <DetailProse title="Ограничения по нагрузке">{state.profile.loadRestrictions}</DetailProse>}
         </div>
       )}
     </div>

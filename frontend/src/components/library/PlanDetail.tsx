@@ -11,6 +11,7 @@ import { PLAN_SECTIONS, PLAN_SECTION_LABELS, type Plan, type PlanSection } from 
 import type { Exercise } from "../../types/exercise";
 import type { Team } from "../../types/team";
 import profileStyles from "../profile/profile.module.css";
+import { DetailProse } from "../profile/DetailProse";
 import styles from "../teams/teams.module.css";
 import libraryStyles from "./library.module.css";
 import { TitleWithBack } from "../shared/BackArrow";
@@ -133,12 +134,7 @@ export function PlanDetail({
           <h1 className={profileStyles.title}>{plan.name}</h1>
         </TitleWithBack>
         <p className={profileStyles.subtitle}>{plan.sport}</p>
-        {plan.description && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Описание</span>
-            <span className={profileStyles.rowValue}>{plan.description}</span>
-          </div>
-        )}
+        {plan.description && <DetailProse title="Описание">{plan.description}</DetailProse>}
         {plan.durationMinutes !== null && (
           <div className={profileStyles.row}>
             <span className={profileStyles.rowLabel}>Длительность</span>
@@ -151,12 +147,7 @@ export function PlanDetail({
             <span className={profileStyles.rowValue}>{plan.equipment}</span>
           </div>
         )}
-        {plan.comment && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Комментарий</span>
-            <span className={profileStyles.rowValue}>{plan.comment}</span>
-          </div>
-        )}
+        {plan.comment && <DetailProse title="Комментарий">{plan.comment}</DetailProse>}
       </div>
 
       {actionError && (

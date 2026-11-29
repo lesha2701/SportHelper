@@ -28,10 +28,10 @@ function PlayerReviewsCard({ token, playerUserId }: { token: string; playerUserI
 
   if (reviews === null) return null;
   return (
-    <div className={profileStyles.card}>
-      <h2 className={profileStyles.title}>Отзывы тренеров</h2>
+    <div className={`${profileStyles.card} ${styles.publicSectionCard}`}>
+      <h2 className={styles.publicSectionTitle}>Отзывы тренеров</h2>
       {reviews.count === 0 ? (
-        <p className={profileStyles.subtitle}>О этом игроке пока нет отзывов.</p>
+        <p className={profileStyles.subtitle}>Об этом игроке пока нет отзывов.</p>
       ) : (
         <>
           <p className={profileStyles.subtitle}>
@@ -45,7 +45,7 @@ function PlayerReviewsCard({ token, playerUserId }: { token: string; playerUserI
                   {stars(r.rating)}
                 </span>
               </div>
-              {r.text && <p className={profileStyles.subtitle}>{r.text}</p>}
+              {r.text && <p className={styles.reviewText}>{r.text}</p>}
               <p className={profileStyles.subtitle}>{new Date(r.createdAt).toLocaleDateString("ru-RU")}</p>
             </div>
           ))}
@@ -97,22 +97,25 @@ export function PlayerPublicProfileScreen({
         const { profile } = state;
         return (
           <>
-            <div className={profileStyles.card}>
-              <div className={styles.profileHero}>
+            <div className={`${profileStyles.card} ${styles.publicHeroCard}`}>
+              <div className={styles.publicProfileHero}>
                 {profile.avatarFileId ? (
-                  <AuthenticatedImage token={token} fileId={profile.avatarFileId} alt="" className={styles.profileAvatarLg} zoomable />
+                  <AuthenticatedImage token={token} fileId={profile.avatarFileId} alt="" className={styles.publicProfileAvatar} zoomable />
                 ) : profile.photoUrl ? (
-                  <img className={styles.profileAvatarLg} src={profile.photoUrl} alt="" />
+                  <img className={styles.publicProfileAvatar} src={profile.photoUrl} alt="" />
                 ) : (
-                  <div className={styles.profileAvatarLg}>{profile.fullName.charAt(0).toUpperCase()}</div>
+                  <div className={styles.publicProfileAvatar}>{profile.fullName.charAt(0).toUpperCase()}</div>
                 )}
-                <div>
+                <div className={styles.publicProfileIdentity}>
+                  <span className={styles.publicEyebrow}>Профиль игрока</span>
                   <TitleWithBack onBack={onBack}>
-                    <h1 className={profileStyles.title}>{profile.fullName}</h1>
+                    <h1 className={styles.publicProfileName}>{profile.fullName}</h1>
                   </TitleWithBack>
-                  <p className={profileStyles.subtitle}>
-                    {[profile.position, profile.sport].filter(Boolean).join(" · ")}
-                  </p>
+                  <div className={styles.publicProfileMeta}>
+                    {profile.position && <span>{profile.position}</span>}
+                    {profile.sport && <span>{profile.sport}</span>}
+                    {profile.level && <span>{SKILL_LEVEL_LABELS[profile.level]}</span>}
+                  </div>
                 </div>
               </div>
 
@@ -139,26 +142,20 @@ export function PlayerPublicProfileScreen({
                 </div>
               )}
 
-              {profile.level && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>Уровень</span>
-                  <span className={profileStyles.rowValue}>{SKILL_LEVEL_LABELS[profile.level]}</span>
-                </div>
-              )}
               {profile.goals && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>Цели</span>
-                  <span className={profileStyles.rowValue}>{profile.goals}</span>
-                </div>
+                <section className={styles.publicProse}>
+                  <h2>Цели</h2>
+                  <p>{profile.goals}</p>
+                </section>
               )}
               {profile.loadRestrictions && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>Ограничения по нагрузке</span>
-                  <span className={profileStyles.rowValue}>{profile.loadRestrictions}</span>
-                </div>
+                <section className={styles.publicProse}>
+                  <h2>Ограничения по нагрузке</h2>
+                  <p>{profile.loadRestrictions}</p>
+                </section>
               )}
-              <div className={profileStyles.formActions}>
-                <ReportButton targetType="user" targetId={profile.userId} ownerUserId={profile.userId} label="Пожаловаться на профиль" />
+              <div className={styles.publicReportAction}>
+                <ReportButton targetType="user" targetId={profile.userId} ownerUserId={profile.userId} label="Пожаловаться на профиль" className={styles.publicReportButton} />
               </div>
             </div>
 

@@ -359,9 +359,11 @@
 
 .goalCardText {
   margin: 0;
-  overflow-wrap: anywhere; /* a very long unbroken text wraps instead of running off the card */
-  font-size: 14px;
-  line-height: 1.45;
+  max-width: 76ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--color-text);
 }
 
@@ -701,6 +703,27 @@
   color: var(--color-text);
   text-align: right;
   font-weight: 500;
+}
+
+.proseSection {
+  min-width: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.proseHeading {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font: 500 20px/1.2 var(--font-display);
+}
+
+.proseText {
+  max-width: 76ch;
+  margin: 0;
+  color: var(--color-text);
+  font: 400 15px/1.55 var(--font-body);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .buttonPrimary {

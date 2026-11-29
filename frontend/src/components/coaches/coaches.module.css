@@ -599,25 +599,221 @@
   background: linear-gradient(135deg, var(--color-surface-alt), var(--color-bg));
 }
 
-.profileHero {
-  display: flex;
-  gap: 16px;
-  align-items: center;
+/* Public marketplace profiles: give names and prose their own hierarchy instead of
+   squeezing long descriptions into the compact two-column fact rows. */
+.publicHeroCard {
+  gap: 24px;
 }
 
-.profileAvatarLg {
-  width: 84px;
-  height: 84px;
+.publicProfileHero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+
+.publicProfileAvatar {
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
   border-radius: 50%;
   object-fit: cover;
   background: var(--color-ink-soft);
+  color: var(--color-link);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 500;
+  font: 500 44px/1 var(--font-display);
+}
+
+.publicProfileIdentity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.publicEyebrow {
   color: var(--color-link);
+  font: 700 11px/1.2 var(--font-body);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.publicProfileName {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font: 500 clamp(30px, 3vw, 46px)/1.08 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.publicProfileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.publicProfileMeta > span {
+  max-width: 100%;
+  padding: 7px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
+  font: 500 13px/1.3 var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.publicProse {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.publicProse h2 {
+  margin: 0 0 12px;
+  color: var(--color-text);
+  font: 500 25px/1.15 var(--font-display);
+}
+
+.publicProse p {
+  max-width: 76ch;
+  margin: 0;
+  color: var(--color-text);
+  font: 400 16px/1.6 var(--font-body);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.publicReportAction {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.publicReportAction:empty {
+  display: none;
+}
+
+.publicReportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-height: 36px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: 500 12px/1.3 var(--font-body);
+  cursor: pointer;
+}
+
+.publicReportButton:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.publicSectionCard {
+  gap: 16px;
+}
+
+.publicSectionTitle {
+  margin: 0;
+  color: var(--color-text);
+  font: 500 26px/1.15 var(--font-display);
+}
+
+.publicSectionTitle span {
+  color: var(--color-text-secondary);
+}
+
+.publicListingRow {
+  width: 100%;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.publicListingRow:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.publicListingText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.publicListingText strong {
+  font: 500 21px/1.25 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.publicListingText span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.publicSectionCard .reviewRow {
+  padding: 14px 0;
+}
+
+.publicSectionCard .reviewHeader {
+  font-size: 14px;
+}
+
+.publicSectionCard .reviewText {
+  margin-top: 8px;
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.publicSectionCard .availabilityRow {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .publicProfileHero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .publicProfileAvatar {
+    width: 72px;
+    height: 72px;
+    flex-basis: 72px;
+    font-size: 32px;
+  }
+
+  .publicProfileName {
+    font-size: 30px;
+  }
+
+  .publicProse p {
+    font-size: 15px;
+  }
 }
 
 .reviewRow {
@@ -1053,10 +1249,55 @@
   min-width: 0;
 }
 
-.listingAside > div:first-child span:last-child {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 500;
+.listingAside {
+  gap: 18px;
+}
+
+.listingPrice {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.listingPrice > span,
+.listingPrice small,
+.listingFacts span {
+  color: var(--color-text-secondary);
+  font: 500 13px/1.35 var(--font-body);
+}
+
+.listingPrice strong {
+  color: var(--color-text);
+  font: 500 34px/1.1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.listingFacts {
+  display: grid;
+  gap: 11px;
+}
+
+.listingFacts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.listingFacts strong {
+  color: var(--color-text);
+  font: 600 14px/1.35 var(--font-body);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.listingAsideActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 @media (min-width: 900px) {
@@ -1080,10 +1321,6 @@
     position: sticky;
     top: 20px;
   }
-}
-
-.listingAside button {
-  flex: 1 1 100%;
 }
 
 /* On a wide screen the filters sit in one row above the listings instead of a column beside them.

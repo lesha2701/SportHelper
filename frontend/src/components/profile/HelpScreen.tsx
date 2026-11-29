@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { capitalized } from "../../lib/capitalized";
 import { Icon, type IconName } from "../shared/Icon";
 import { WelcomeGuide } from "../welcome/WelcomeGuide";
 import profileStyles from "./profile.module.css";
@@ -149,9 +148,9 @@ export function HelpScreen({
           </h2>
           {section.intro && <p className={profileStyles.subtitle}>{section.intro}</p>}
           {section.items?.map((item) => (
-            <div className={profileStyles.row} key={item.label}>
-              <span className={profileStyles.rowLabel}>{item.label}</span>
-              <span className={profileStyles.rowValue}>{capitalized(item.text)}</span>
+            <div className={profileStyles.proseSection} key={item.label}>
+              <h3 className={profileStyles.proseHeading}>{item.label}</h3>
+              <p className={profileStyles.proseText}>{item.text}</p>
             </div>
           ))}
         </div>
