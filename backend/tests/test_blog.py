@@ -489,38 +489,45 @@ def test_a_trainers_card_is_open_and_a_players_only_if_they_allow_it(world) -> N
 # --- the home-page pick and the feed -----------------------------------------------------------------------------------------------
 
 
-def test_the_home_block_shows_the_best_article_of_the_readers_sport(world) -> None:
+def test_the_home_block_prefers_recent_likes_for_every_reader(world) -> None:
     author, reader = player(world), player(world, "r@example.com", "Вера")
     reader.ok("PUT", "/api/profile/player", json={"full_name": "Вера", "sport": "Хоккей", "age": 20, "height_cm": None, "weight_kg": None,
                                                   "position": None, "level": "amateur", "goals": None, "load_restrictions": None})
     football = publish(world, author, title="Про футбол", sport="Футбол")
-    publish(world, author, title="Про хоккей, тихая", sport="Хоккей")
+    quiet = publish(world, author, title="Про хоккей, тихая", sport="Хоккей")
     loud = publish(world, author, title="Про хоккей, громкая", sport="Хоккей")
     author_fan = player(world, "fan@example.com", "Борис")
     author_fan.ok("PUT", f"{POSTS}/{loud['id']}/like")
     author_fan.ok("POST", f"{POSTS}/{loud['id']}/comments", json={"body": "Отлично"})
+    sql(world.dsn, "UPDATE posts SET views_count = 100 WHERE id = $1::uuid", quiet["id"])
     blog_svc.forget_picks()
 
     assert reader.ok("GET", "/api/blog/featured")["title"] == "Про хоккей, громкая"
-    # no sport in the profile (or a guest): the best of everything
+    # The same recent favourite is shown across sports and to guests.
     assert guest(world, "GET", "/api/blog/featured").json()["title"] == "Про хоккей, громкая"
-    # a sport with no articles falls back to the best overall
+    # A different sport does not change the selection.
     other = player(world, "s@example.com", "Глеб")
     other.ok("PUT", "/api/profile/player", json={"full_name": "Глеб", "sport": "Бокс", "age": 20, "height_cm": None, "weight_kg": None,
                                                  "position": None, "level": "amateur", "goals": None, "load_restrictions": None})
     assert other.ok("GET", "/api/blog/featured")["title"] == "Про хоккей, громкая" and football["id"]
-    # the reader who hid it gets another one
+    # The reader who hid it gets the most popular remaining article.
     reader.ok("PUT", f"{POSTS}/{loud['id']}/hide")
     assert reader.ok("GET", "/api/blog/featured")["title"] == "Про хоккей, тихая"
 
 
-def test_the_home_block_is_empty_without_articles_and_falls_back_to_old_ones(world) -> None:
+def test_the_home_block_is_empty_without_articles_and_falls_back_to_popular_ones(world) -> None:
     assert guest(world, "GET", "/api/blog/featured").json() is None
     author = player(world)
     post = publish(world, author)
     sql(world.dsn, "UPDATE posts SET published_at = now() - interval '60 days' WHERE id = $1::uuid", post["id"])
     blog_svc.forget_picks()
     assert guest(world, "GET", "/api/blog/featured").json()["id"] == post["id"]  # older than the window, but better than nothing
+
+    second = publish(world, author, title="Более популярная")
+    sql(world.dsn, "UPDATE posts SET views_count = 20 WHERE id = $1::uuid", post["id"])
+    blog_svc.forget_picks()
+    assert guest(world, "GET", "/api/blog/featured").json()["id"] == post["id"]
+    assert second["id"] != post["id"]
 
 
 def test_the_feed_filters_by_sport_and_sorts_new_or_popular(world) -> None:

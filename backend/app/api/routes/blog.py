@@ -107,15 +107,12 @@ async def sports() -> list[str]:
 
 @router.get("/featured", response_model=PostCardOut | None)
 async def featured(user: dict | None = Depends(get_optional_user), conn: asyncpg.Connection = Depends(get_db)) -> PostCardOut | None:
-    """The one article for the home page: the best of the person's sport, else the best of any sport, else any. Re-ranked once an hour."""
+    """Most liked in the last two weeks, or most popular overall; re-ranked hourly."""
     viewer = user["id"] if user else None
-    sport = await repo.viewer_sport(conn, viewer) if viewer else None
-    candidates = [(f"sport:{sport}", sport)] if sport else []
-    candidates += [("all", None), ("random", "random")]
-    for key, scope in candidates:
+    for key, picker in (("recent_likes", repo.recently_liked_ids), ("popular_all", repo.popular_ids)):
         ids = svc.cached_pick(key)
         if ids is None:
-            ids = await (repo.random_ids(conn) if scope == "random" else repo.ranked_ids(conn, scope))
+            ids = await picker(conn)
             svc.remember_pick(key, ids)
         card = await repo.first_visible_card(conn, viewer, ids)
         if card:

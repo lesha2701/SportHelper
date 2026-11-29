@@ -7,7 +7,7 @@ import publicStyles from "../public/public.module.css";
 import { PostCardItem } from "./PostCardItem";
 import styles from "./blog.module.css";
 
-/** The home-page pick. Inside the workspace, the feed link preserves the selected sport. */
+/** The home-page pick. Inside the workspace, the feed link preserves the article's sport. */
 export function FeaturedPost({ placement = "workspace" }: { placement?: "workspace" | "public" }) {
   const [post, setPost] = useState<PostCard | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -65,7 +65,7 @@ export function FeaturedPost({ placement = "workspace" }: { placement?: "workspa
     );
   }
   return (
-    <section className={styles.featured} aria-label="Статья по вашему виду спорта">
+    <section className={styles.featured} aria-label="Статья дня">
       <div className={styles.featuredHead}>
         <span className={styles.featuredLabel}>Статья дня</span>
         <Link to={`/blog?sport=${encodeURIComponent(post.sport)}&sort=popular`} className={styles.moreLink}>

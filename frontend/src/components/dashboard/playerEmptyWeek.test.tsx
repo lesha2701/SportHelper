@@ -18,7 +18,10 @@ const today = () => {
 
 beforeEach(() => {
   window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
-  vi.mocked(getPlayerStats).mockResolvedValue({ personalTrainingsCount: 0, metrics: [], matchesHistory: [] } as unknown as PlayerStats);
+  vi.mocked(getPlayerStats).mockResolvedValue({
+    personalTrainingsCount: 0, metrics: [], matchesHistory: [],
+    personalOverview: { completedCount: 0, totalMinutes: 0, activeDaysThisMonth: 0, weeklyStreak: 0 },
+  } as unknown as PlayerStats);
 });
 afterEach(cleanup);
 
