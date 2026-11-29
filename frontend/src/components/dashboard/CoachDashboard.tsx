@@ -17,6 +17,7 @@ import { formatRate } from "../../types/stats";
 import type { Match } from "../../types/match";
 import styles from "./dashboard.module.css";
 import { WeekOverview } from "./WeekOverview";
+import { DashboardStatsCard } from "./DashboardStatsCard";
 import { count } from "../../lib/plural";
 import { TEAM_FEATURES_VISIBLE, isVisibleCalendarEvent } from "../../featureVisibility";
 
@@ -181,7 +182,6 @@ export function CoachDashboard({
         </div>
       )}
 
-      <FeaturedPost />
       <div className={styles.bento}>
         <NextEventCard nextEvent={nextEvent} onOpenEvent={onOpenEvent} />
 
@@ -206,6 +206,14 @@ export function CoachDashboard({
         <div className={`${styles.card} ${styles.span8}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
+
+        <div className={styles.span12}><FeaturedPost /></div>
+        {statsState.status === "ready" && <DashboardStatsCard items={[
+          { value: statsState.stats.trainingsCompleted, label: "Тренировок проведено" },
+          { value: statsState.stats.trainingsUpcoming, label: "Тренировок впереди" },
+          { value: statsState.stats.membersCount, label: "Спортсменов в команде" },
+          { value: statsState.stats.tasksCompleted, label: "Заданий выполнено" },
+        ]} />}
 
         <div className={`${styles.card} ${styles.span4}`}>
           <div className={styles.cardHeader}>
@@ -412,6 +420,13 @@ function CoachWithoutTeam({ token, events, onOpenEvent }: { token: string; event
         <div className={`${styles.card} ${styles.span12}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
+
+        <div className={styles.span12}><FeaturedPost /></div>
+        <DashboardStatsCard items={[
+          { value: events.filter((e) => e.type === "training" && e.date >= toIso(weekStart) && e.date <= weekEnd && e.status === "completed").length, label: "Тренировок проведено на неделе" },
+          { value: thisWeek.filter((e) => e.type === "training").length, label: "Тренировок впереди на неделе" },
+          { value: pending ?? "—", label: "Заявок ждут ответа" },
+        ]} />
       </div>
     </div>
   );

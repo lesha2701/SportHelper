@@ -13,6 +13,7 @@ import { formatRate, type PlayerStats } from "../../types/stats";
 import styles from "./dashboard.module.css";
 import aiStyles from "../stats/stats.module.css";
 import { WeekOverview } from "./WeekOverview";
+import { DashboardStatsCard } from "./DashboardStatsCard";
 import { TEAM_FEATURES_VISIBLE, isVisibleCalendarEvent } from "../../featureVisibility";
 
 function toIso(d: Date): string {
@@ -40,6 +41,12 @@ function isoDatePlusDays(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
   return toIso(d);
+}
+
+function formatTrainingTime(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours ? `${hours} ч${rest ? ` ${rest} мин` : ""}` : `${rest} мин`;
 }
 
 function matchResultLabel(match: PlayerStats["matchesHistory"][number]): string {
@@ -136,7 +143,6 @@ export function PlayerDashboard({
         <h1 className={styles.heroTitle}>Твой прогресс</h1>
       </div>
 
-      <FeaturedPost />
       <div className={styles.bento}>
         <button type="button" className={`${styles.heroCard} ${styles.span7}`} onClick={() => nextEvent && onOpenEvent(nextEvent)} disabled={!nextEvent}>
           {nextEvent ? (
@@ -176,6 +182,14 @@ export function PlayerDashboard({
         <div className={`${styles.card} ${styles.span8}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
+
+        <div className={styles.span12}><FeaturedPost /></div>
+        <DashboardStatsCard onOpen={onOpenMyStats} items={[
+          { value: stats.personalOverview.completedCount, label: "Личных тренировок проведено" },
+          { value: formatTrainingTime(stats.personalOverview.totalMinutes), label: "Общее время занятий" },
+          { value: stats.personalOverview.activeDaysThisMonth, label: "Активных дней в этом месяце" },
+          { value: stats.personalOverview.weeklyStreak, label: "Недель подряд с тренировкой" },
+        ]} />
 
         {TEAM_FEATURES_VISIBLE && <div className={`${aiStyles.aiCard} ${styles.span4}`}>
           <div className={aiStyles.aiCardHead}>

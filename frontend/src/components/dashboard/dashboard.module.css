@@ -173,6 +173,17 @@
   min-width: 0;
 }
 
+.statsCard { gap: 22px; }
+.statsKicker { margin: 0 0 5px; color: var(--color-link); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.statsLink { border: 0; background: none; color: var(--color-link); font: 600 14px/1.2 var(--font-body); cursor: pointer; white-space: nowrap; }
+.statsLink:hover { text-decoration: underline; }
+.statsLink:focus-visible { outline: 2px solid var(--color-link); outline-offset: 3px; }
+.statsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.statsItem { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.statsItem strong { color: var(--color-text); font: 500 clamp(24px, 3vw, 36px)/1 var(--font-display); }
+.statsItem span { color: var(--color-text-secondary); font-size: 13px; line-height: 1.35; }
+@media (max-width: 700px) { .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 .cardHeader {
   display: flex;
   justify-content: space-between;

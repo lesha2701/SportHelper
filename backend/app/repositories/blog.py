@@ -84,40 +84,29 @@ async def list_feed(
     return total, [card_row(dict(r)) for r in rows]
 
 
-async def viewer_sport(conn: asyncpg.Connection, user_id: UUID) -> str | None:
-    """The sport from the person's profile (the active mode first, then any profile)."""
-    return await conn.fetchval(
-        """
-        SELECT COALESCE(
-            CASE WHEN u.active_mode = 'coach' THEN cp.sport ELSE pp.sport END,
-            pp.sport, cp.sport)
-        FROM users u LEFT JOIN coach_profiles cp ON cp.user_id = u.id LEFT JOIN player_profiles pp ON pp.user_id = u.id
-        WHERE u.id = $1
-        """,
-        user_id,
-    )
-
-
-async def ranked_ids(conn: asyncpg.Connection, sport: str | None, limit: int = 12) -> list[UUID]:
-    """The best published articles of the last two weeks (of one sport, or of all), best first. Not tied to a viewer: it is cached for an hour."""
+async def recently_liked_ids(conn: asyncpg.Connection, limit: int = 12) -> list[UUID]:
+    """Articles with the most likes received in the last two weeks."""
     rows = await conn.fetch(
         f"""
         SELECT p.id FROM posts p {_AUTHOR_FROM}
-        WHERE {_visible('NULL')} AND ($1::text IS NULL OR p.sport = $1)
-          AND p.published_at > now() - make_interval(days => {svc.WINDOW_DAYS})
-        ORDER BY {svc.SCORE_SQL} DESC, p.published_at DESC LIMIT $2
+        JOIN (SELECT post_id, count(*) AS recent_likes FROM post_likes
+              WHERE created_at >= now() - make_interval(days => {svc.WINDOW_DAYS})
+              GROUP BY post_id) likes ON likes.post_id = p.id
+        WHERE {_visible('NULL')}
+        ORDER BY likes.recent_likes DESC, p.likes_count DESC, p.views_count DESC, p.published_at DESC, p.id
+        LIMIT $1
         """,
-        sport, limit,
+        limit,
     )
     return [r["id"] for r in rows]
 
 
-async def random_ids(conn: asyncpg.Connection, limit: int = 12) -> list[UUID]:
-    """Any published articles, in an order that is the same for everyone within the hour."""
+async def popular_ids(conn: asyncpg.Connection, limit: int = 12) -> list[UUID]:
+    """Best published articles when no recent liked article is visible."""
     rows = await conn.fetch(
         f"""
         SELECT p.id FROM posts p {_AUTHOR_FROM} WHERE {_visible('NULL')}
-        ORDER BY md5(p.id::text || to_char(now(), 'YYYYMMDDHH24')) LIMIT $1
+        ORDER BY p.likes_count DESC, p.views_count DESC, p.comments_count DESC, p.published_at DESC, p.id LIMIT $1
         """,
         limit,
     )
