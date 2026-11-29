@@ -4,6 +4,7 @@ import { listMyBookings, reviewBooking } from "../../api/bookings";
 import type { Booking } from "../../types/booking";
 import { ReviewModal } from "../coaches/ReviewModal";
 import profileStyles from "../profile/profile.module.css";
+import { PersonalHomeworkCard } from "./PersonalHomeworkCard";
 
 /** On the athlete's own booked personal training: once the session is
  * conducted, the way to review the coach is right here. Renders nothing for a
@@ -21,6 +22,7 @@ export function AthleteSessionCard({ token, trainingId }: { token: string; train
   if (booking === null || booking.status !== "confirmed") return null;
 
   return (
+    <>
     <div className={profileStyles.card}>
       <h2 className={profileStyles.title}>
         Занятие с тренером {booking.coachFullName}
@@ -54,5 +56,7 @@ export function AthleteSessionCard({ token, trainingId }: { token: string; train
         />
       )}
     </div>
+    <PersonalHomeworkCard token={token} booking={booking} role="athlete" />
+    </>
   );
 }

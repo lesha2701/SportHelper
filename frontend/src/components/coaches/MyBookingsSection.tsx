@@ -264,9 +264,12 @@ export function MyBookingsSection({
               <CoachNameButton booking={b} onOpen={(coachUserId) => setCoachView({ screen: "profile", coachUserId })} />
               {b.listingTitle && <p className={profileStyles.subtitle}>{b.listingTitle}</p>}
               <p className={profileStyles.subtitle}>{formatDate(b.startsAt)}</p>
-              <p className={profileStyles.subtitle}>{b.trainingPlanName ? `План: ${b.trainingPlanName}` : "Тренер ещё не выбрал план"}</p>
             </div>
             <span className={styles.bookingStatus}>Подтверждена</span>
+          </div>
+          <div className={styles.bookingPlanRow}>
+            <span className={styles.bookingPlanLabel}><small>План вашего занятия</small>{b.trainingPlanName || "Тренер пока готовит программу"}</span>
+            {b.trainingId && <button type="button" className={styles.bookingPlanAction} onClick={(e) => { e.stopPropagation(); setOpenTrainingId(b.trainingId); }}>Открыть занятие</button>}
           </div>
           <MatchBookingNote side="athlete" fromMatch={b.fromMatch ?? false} paid={b.paymentStatus === "paid" || b.paymentStatus === "refund_pending"} />
           <BookingPayment token={token} booking={b} />
@@ -307,6 +310,10 @@ export function MyBookingsSection({
               </button>
             )}
           </div>
+          {b.trainingId && <div className={styles.bookingPlanRow}>
+            <span className={styles.bookingPlanLabel}><small>После занятия</small>{b.trainingPlanName || "План и домашнее задание"}</span>
+            <button type="button" className={styles.bookingPlanAction} onClick={(e) => { e.stopPropagation(); setOpenTrainingId(b.trainingId); }}>Открыть занятие и задание</button>
+          </div>}
           <SessionConfirmation token={token} booking={b} side="athlete" onChange={updateBooking} />
           <BookingChatButton booking={b} label="Чат с тренером" unread={unread.booking[b.id] ?? 0} onOpen={() => setChatFor(b)} />
         </div>

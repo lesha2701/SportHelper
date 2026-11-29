@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCoachBookingByTraining } from "../../api/bookings";
 import type { Booking } from "../../types/booking";
 import { CoachSessionActions } from "../coaches/CoachSessionActions";
+import { PersonalHomeworkCard } from "./PersonalHomeworkCard";
 import profileStyles from "../profile/profile.module.css";
 
 /** On a booked personal training, the coach's "Тренировка проведена" / review
@@ -25,6 +26,7 @@ export function CoachSessionCard({
 
   if (booking === null) return null;
   return (
+    <>
     <div className={profileStyles.card}>
       <h2 className={profileStyles.title}>Занятие с {booking.athleteFullName}</h2>
       <CoachSessionActions token={token} booking={booking} onChange={setBooking} />
@@ -34,5 +36,7 @@ export function CoachSessionCard({
         </button>
       )}
     </div>
+    <PersonalHomeworkCard token={token} booking={booking} role="coach" />
+    </>
   );
 }

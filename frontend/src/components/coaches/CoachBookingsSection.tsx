@@ -16,6 +16,7 @@ import { CoachSessionActions } from "./CoachSessionActions";
 import { MatchBookingNote } from "./MatchBookingNote";
 import { PlanPickerModal } from "./PlanPickerModal";
 import { PlayerPublicProfileScreen } from "./PlayerPublicProfileScreen";
+import { TrainingDetail } from "../trainings/TrainingDetail";
 import { TitleWithBack } from "../shared/BackArrow";
 
 const formatDate = (iso: string) =>
@@ -29,6 +30,7 @@ function BookingCard({
   onChange,
   onOpenPlayer,
   onOpenPlan,
+  onOpenTraining,
   unread,
   onOpenChat,
 }: {
@@ -39,6 +41,7 @@ function BookingCard({
   onChange: (updated: Booking) => void;
   onOpenPlayer: (userId: string) => void;
   onOpenPlan: (booking: Booking) => void;
+  onOpenTraining: (trainingId: string) => void;
   unread: number;
   onOpenChat: (booking: Booking) => void;
 }) {
@@ -65,12 +68,18 @@ function BookingCard({
       {showPlanRow && (
         <div className={styles.bookingPlanRow}>
           <span className={styles.bookingPlanLabel}>
-            {booking.trainingPlanName ? `План: ${booking.trainingPlanName}` : "План не выбран"}
+            <small>План занятия</small>
+            {booking.trainingPlanName || "Пока не подготовлен"}
           </span>
           <button type="button" className={styles.bookingPlanAction} onClick={() => onOpenPlan(booking)}>
-            {booking.trainingPlanName ? "Изменить" : "Выбрать план"}
+            {booking.trainingPlanName ? "Изменить план" : "Выбрать из библиотеки"}
           </button>
         </div>
+      )}
+      {booking.status === "confirmed" && booking.trainingId && (
+        <button type="button" className={profileStyles.buttonSecondary} onClick={() => onOpenTraining(booking.trainingId!)}>
+          Открыть занятие{booking.trainingStatus === "completed" ? " и задание" : " и план"}
+        </button>
       )}
       <CoachSessionActions token={token} booking={booking} onChange={onChange} />
       <SessionConfirmation token={token} booking={booking} side="coach" onChange={onChange} />
@@ -93,6 +102,7 @@ export function CoachBookingsSection({ token, onBack }: { token: string; onBack:
   const [planPickerFor, setPlanPickerFor] = useState<Booking | null>(null);
   const [viewingPlayerId, setViewingPlayerId] = useState<string | null>(null);
   const [chatFor, setChatFor] = useState<Booking | null>(null);
+  const [openTrainingId, setOpenTrainingId] = useState<string | null>(null);
   const { state: authState } = useAuth();
   const myUserId = authState.status === "ready" ? authState.user.id : "";
   const { unread, refresh: refreshUnread } = useChatUnread(token);
@@ -124,6 +134,10 @@ export function CoachBookingsSection({ token, onBack }: { token: string; onBack:
 
   if (viewingPlayerId) {
     return <PlayerPublicProfileScreen token={token} playerUserId={viewingPlayerId} onBack={() => setViewingPlayerId(null)} />;
+  }
+
+  if (openTrainingId) {
+    return <TrainingDetail token={token} trainingId={openTrainingId} canEdit={false} onBack={() => setOpenTrainingId(null)} onEdit={() => {}} />;
   }
 
   if (state.status === "loading") return <StateScreen kind="loading" title="Загрузка записей…" />;
@@ -160,6 +174,7 @@ export function CoachBookingsSection({ token, onBack }: { token: string; onBack:
           onChange={updateBooking}
           onOpenPlayer={setViewingPlayerId}
           onOpenPlan={setPlanPickerFor}
+          onOpenTraining={setOpenTrainingId}
           unread={unread.booking[b.id] ?? 0}
           onOpenChat={setChatFor}
         />
@@ -177,6 +192,7 @@ export function CoachBookingsSection({ token, onBack }: { token: string; onBack:
           onChange={updateBooking}
           onOpenPlayer={setViewingPlayerId}
           onOpenPlan={setPlanPickerFor}
+          onOpenTraining={setOpenTrainingId}
           unread={unread.booking[b.id] ?? 0}
           onOpenChat={setChatFor}
         />
@@ -199,8 +215,9 @@ export function CoachBookingsSection({ token, onBack }: { token: string; onBack:
               onChange={updateBooking}
               onOpenPlayer={setViewingPlayerId}
               onOpenPlan={setPlanPickerFor}
-          unread={unread.booking[b.id] ?? 0}
-          onOpenChat={setChatFor}
+              onOpenTraining={setOpenTrainingId}
+              unread={unread.booking[b.id] ?? 0}
+              onOpenChat={setChatFor}
             />
           ))}
         </>
@@ -219,6 +236,7 @@ export function CoachBookingsSection({ token, onBack }: { token: string; onBack:
               onChange={updateBooking}
               onOpenPlayer={setViewingPlayerId}
               onOpenPlan={setPlanPickerFor}
+              onOpenTraining={setOpenTrainingId}
               unread={unread.booking[b.id] ?? 0}
               onOpenChat={setChatFor}
             />

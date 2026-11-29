@@ -18,6 +18,8 @@ def test_default_preferences_are_enabled(logged_in_client) -> None:
         "training_nudge": True,
         "chat_booking": True,
         "chat_team": True,
+        "session_plan": True,
+        "personal_homework": True,
     }
 
 

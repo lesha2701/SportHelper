@@ -1,0 +1,49 @@
+.planCard, .homeworkCard { gap: 22px; }
+.sectionTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.kicker { display: block; margin-bottom: 6px; color: var(--color-link); font: 700 11px/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
+.heading { margin: 0; color: var(--color-text); font: 500 clamp(26px, 3vw, 34px)/1.15 var(--font-display); }
+.status { padding: 8px 12px; border-radius: var(--radius-pill); color: var(--color-text); background: var(--color-surface-alt); font-size: 12px; font-weight: 600; }
+.hint { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
+.emptyState { display: grid; gap: 16px; padding: 20px; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.emptyState p { margin: 0; color: var(--color-text-secondary); line-height: 1.55; }
+.emptyState button { width: fit-content; }
+.formStack { display: grid; gap: 18px; }
+.field { display: grid; gap: 8px; color: var(--color-text); font-size: 14px; font-weight: 600; }
+.field textarea { min-height: 110px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions button { width: auto; }
+.pickerList { display: grid; gap: 8px; max-height: 300px; overflow: auto; }
+.pickerItem { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-alt); cursor: pointer; }
+.pickerItem input { accent-color: var(--color-primary-fill); width: 18px; height: 18px; }
+.pickerItem span { display: grid; gap: 4px; }
+.pickerItem strong { font-size: 14px; }
+.pickerItem small { color: var(--color-text-secondary); font-size: 12px; }
+.homeworkIntro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.homeworkIntro strong { color: var(--color-text); font: 500 24px/1.2 var(--font-display); }
+.homeworkIntro span { color: var(--color-link); font-size: 13px; font-weight: 600; }
+.homeworkIntro p { flex-basis: 100%; max-width: 76ch; margin: 0; color: var(--color-text-secondary); line-height: 1.55; white-space: pre-line; }
+.exerciseGrid { display: grid; gap: 10px; }
+.exercise { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.exercise summary { display: flex; align-items: center; gap: 14px; padding: 15px; cursor: pointer; list-style: none; }
+.exercise summary::-webkit-details-marker { display: none; }
+.exercise summary > span:nth-child(2) { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.exercise summary strong { color: var(--color-text); font-size: 15px; overflow-wrap: anywhere; }
+.exercise summary small { color: var(--color-text-secondary); font-size: 12px; }
+.exercise summary > svg { transition: transform .2s; }
+.exercise[open] summary > svg { transform: rotate(90deg); }
+.exerciseNumber { color: var(--color-link); font: 500 25px/1 var(--font-display); }
+.exerciseBody { display: grid; gap: 12px; padding: 0 15px 17px 55px; }
+.exerciseBody p { max-width: 76ch; margin: 0; color: var(--color-text); font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.exerciseMedia { max-width: min(100%, 360px); max-height: 240px; border-radius: var(--radius-sm); object-fit: cover; }
+.feedback { padding: 16px; border-left: 3px solid var(--color-link); border-radius: var(--radius-sm); background: var(--color-surface-alt); }
+.feedback strong { color: var(--color-text); font-size: 13px; }
+.feedback p { margin: 7px 0 0; color: var(--color-text); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.planDescription { max-width: 76ch; margin: 0; color: var(--color-text-secondary); font-size: 15px; line-height: 1.6; }
+.planSection { display: grid; gap: 9px; }
+.planSection h3 { margin: 0; color: var(--color-text-secondary); font: 700 12px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.planExercise { display: flex; align-items: baseline; gap: 12px; padding: 13px 15px; border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.planExercise > span { color: var(--color-link); font: 500 23px/1 var(--font-display); }
+.planExercise > div { display: grid; gap: 5px; }
+.planExercise strong { color: var(--color-text); font-size: 14px; }
+.planExercise small { color: var(--color-text-secondary); font-size: 12px; }
+@media (max-width: 600px) { .exerciseBody { padding-left: 15px; } .actions button { width: 100%; } }

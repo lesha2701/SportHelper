@@ -24,7 +24,7 @@ import { TrainingSessionScreen } from "./TrainingSessionScreen";
 import { RepsWorkoutScreen, hasWorkoutDraft } from "./RepsWorkoutScreen";
 import { count } from "../../lib/plural";
 import { describePlan, describeSets, formatClock, formatMeters, parseExerciseTarget, workoutTotals } from "../../lib/workout";
-import { PLAN_SECTIONS, PLAN_SECTION_LABELS, type Plan } from "../../types/plan";
+import type { Plan } from "../../types/plan";
 import {
   TRAINING_STATUS_LABELS,
   isTrainingOverdue,
@@ -36,7 +36,7 @@ import {
 import profileStyles from "../profile/profile.module.css";
 import { DetailProse } from "../profile/DetailProse";
 import styles from "../teams/teams.module.css";
-import libraryStyles from "../library/library.module.css";
+import { SessionPlanCard } from "./SessionPlanCard";
 import confirmModalStyles from "../shared/ConfirmModal.module.css";
 import trainingStyles from "./training.module.css";
 import { Icon } from "../shared/Icon";
@@ -513,6 +513,8 @@ export function TrainingDetail({
         )}
       </div>
 
+      {plan && <SessionPlanCard plan={plan} />}
+
       {isBookedCoachViewer && <CoachSessionCard token={token} trainingId={training.id} onOpenPlayer={setViewingPlayerId} />}
 
       {!isBookedCoachViewer && training.type === "personal" && <AthleteSessionCard token={token} trainingId={training.id} />}
@@ -543,39 +545,6 @@ export function TrainingDetail({
       )}
 
       {workout && <WorkoutResultCard workout={workout} />}
-
-      {plan && (
-        <div className={profileStyles.card}>
-          <h2 className={profileStyles.title}>План: {plan.name}</h2>
-          {plan.description && <p className={profileStyles.subtitle}>{plan.description}</p>}
-          {PLAN_SECTIONS.map((section) => {
-            const items = plan.exercises.filter((e) => e.section === section);
-            if (items.length === 0) return null;
-            return (
-              <div key={section}>
-                <h3 className={libraryStyles.sectionTitle}>{PLAN_SECTION_LABELS[section]}</h3>
-                {items.map((item) => (
-                  <div key={item.id} className={libraryStyles.planExerciseRow}>
-                    <div>
-                      <div className={libraryStyles.planExerciseName}>{item.exerciseName ?? "Упражнение удалено"}</div>
-                      <div className={libraryStyles.planExerciseMeta}>
-                        {[
-                          item.sets !== null ? `${item.sets} подх.` : null,
-                          item.reps !== null ? `${item.reps} повт.` : null,
-                          item.durationSeconds !== null ? `${item.durationSeconds} сек` : null,
-                          item.restSeconds !== null ? `отдых ${item.restSeconds} сек` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-      )}
 
       {actionError && (
         <div className={profileStyles.card}>
