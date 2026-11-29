@@ -14,6 +14,7 @@ import styles from "./dashboard.module.css";
 import aiStyles from "../stats/stats.module.css";
 import { WeekOverview } from "./WeekOverview";
 import { DashboardStatsCard } from "./DashboardStatsCard";
+import { DashboardActionCard } from "./DashboardActionCard";
 import { TEAM_FEATURES_VISIBLE, isVisibleCalendarEvent } from "../../featureVisibility";
 
 function toIso(d: Date): string {
@@ -66,12 +67,14 @@ export function PlayerDashboard({
   userId,
   onOpenEvent,
   onCreateTraining,
+  onFindCoach,
   onOpenMyStats,
 }: {
   token: string;
   userId: string;
   onOpenEvent: (event: CalendarEvent) => void;
   onCreateTraining: () => void;
+  onFindCoach: () => void;
   onOpenMyStats: () => void;
 }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -127,6 +130,9 @@ export function PlayerDashboard({
     d.setDate(d.getDate() + i);
     return d;
   });
+  const weekEnd = toIso(weekDays[6]!);
+  const hasUpcomingTrainingThisWeek = events.some((event) =>
+    event.type === "training" && event.date >= today && event.date <= weekEnd && isStillAhead(event));
   const eventsByDay = new Map<string, CalendarEvent[]>();
   for (const e of events) {
     const list = eventsByDay.get(e.date) ?? [];
@@ -143,6 +149,14 @@ export function PlayerDashboard({
         <h1 className={styles.heroTitle}>Твой прогресс</h1>
       </div>
 
+      {!hasUpcomingTrainingThisWeek && <DashboardActionCard
+        title="На этой неделе пока нет тренировок"
+        description="Запланируйте самостоятельное занятие или найдите тренера для личной тренировки."
+        actions={[
+          { label: "Создать личную тренировку", icon: "plus", onClick: onCreateTraining },
+          { label: "Найти тренера", icon: "search", onClick: onFindCoach },
+        ]}
+      />}
       <div className={styles.bento}>
         <button type="button" className={`${styles.heroCard} ${styles.span7}`} onClick={() => nextEvent && onOpenEvent(nextEvent)} disabled={!nextEvent}>
           {nextEvent ? (

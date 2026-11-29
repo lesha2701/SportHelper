@@ -52,6 +52,34 @@
   color: var(--color-text-secondary);
 }
 
+.actionCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  border-left: 4px solid var(--color-primary-fill);
+}
+
+.actionCardText { flex: 1 1 290px; min-width: 0; }
+.actionCardKicker { color: var(--color-link); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.actionCardTitle { margin: 7px 0 5px; color: var(--color-text); font: 500 clamp(22px, 2.5vw, 28px)/1.15 var(--font-display); }
+.actionCardDescription { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.5; }
+.actionCardButtons { display: flex; gap: 10px; flex-wrap: wrap; }
+.actionCardButtons button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--control-height); padding: 0 18px; border-radius: var(--radius-pill); font: 600 14px/1.2 var(--font-body); cursor: pointer; transition: transform var(--transition-fast); }
+.actionCardButtons button:hover { transform: translateY(-2px); }
+.actionCardButtons button:focus-visible { outline: 2px solid var(--color-link); outline-offset: 3px; }
+.actionCardPrimary { border: 1px solid var(--color-primary-fill); background: var(--color-primary-fill); color: var(--color-on-fill); }
+.actionCardSecondary { border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text); }
+
+@media (max-width: 600px) {
+  .actionCardButtons, .actionCardButtons button { width: 100%; }
+}
+
 .kpiRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

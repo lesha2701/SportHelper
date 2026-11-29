@@ -21,7 +21,7 @@ afterEach(cleanup);
 
 it("shows the daily article after the week and a short personal summary with a details action", async () => {
   const onOpenMyStats = vi.fn();
-  const { container } = render(<PlayerDashboard token="t" userId="me" onOpenEvent={() => {}} onCreateTraining={() => {}} onOpenMyStats={onOpenMyStats} />);
+  const { container } = render(<PlayerDashboard token="t" userId="me" onOpenEvent={() => {}} onCreateTraining={() => {}} onFindCoach={() => {}} onOpenMyStats={onOpenMyStats} />);
   expect(await screen.findByText("3 ч 15 мин")).toBeTruthy();
   expect(screen.getByText("Личных тренировок проведено")).toBeTruthy();
   expect(screen.getByText("Недель подряд с тренировкой")).toBeTruthy();

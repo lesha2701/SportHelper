@@ -1,19 +1,22 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listCoachPendingBookings } from "../../api/bookings";
 import { getCalendar } from "../../api/calendar";
+import { listMyListings } from "../../api/coachListings";
 import { listMyTeams } from "../../api/teams";
 import type { CalendarEvent } from "../../types/calendar";
 import { CoachDashboard } from "./CoachDashboard";
 
 vi.mock("../../api/teams", () => ({ listMyTeams: vi.fn() }));
 vi.mock("../../api/calendar", () => ({ getCalendar: vi.fn() }));
+vi.mock("../../api/coachListings", () => ({ listMyListings: vi.fn() }));
 vi.mock("../../api/bookings", () => ({ listCoachPendingBookings: vi.fn() }));
 vi.mock("../../api/stats", () => ({ getTeamStats: vi.fn() }));
 vi.mock("../../api/matches", () => ({ listTeamMatches: vi.fn() }));
 
 beforeEach(() => {
   window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
+  vi.mocked(listMyListings).mockResolvedValue([]);
 });
 afterEach(cleanup);
 
@@ -30,7 +33,7 @@ describe("a coach who is not in a team", () => {
     vi.mocked(listMyTeams).mockResolvedValue([]);
     vi.mocked(getCalendar).mockResolvedValue([event("a", inDays(1)), event("b", inDays(10))]);
     vi.mocked(listCoachPendingBookings).mockResolvedValue([{}, {}, {}] as never);
-    render(<CoachDashboard token="t" onOpenEvent={() => {}} onOpenTeam={() => {}} onCreateTraining={() => {}} />);
+    render(<CoachDashboard token="t" onOpenEvent={() => {}} onOpenTeam={() => {}} onCreateTraining={() => {}} onCreateListing={() => {}} />);
 
     expect((await screen.findAllByText("Занятие a")).length).toBeGreaterThan(0); // the nearest event (and the week grid)
     expect(screen.getByText("Ближайшее событие")).toBeTruthy();
@@ -45,9 +48,24 @@ describe("a coach who is not in a team", () => {
     vi.mocked(listMyTeams).mockResolvedValue([]);
     vi.mocked(getCalendar).mockResolvedValue([]);
     vi.mocked(listCoachPendingBookings).mockRejectedValue(new Error("offline"));
-    render(<CoachDashboard token="t" onOpenEvent={() => {}} onOpenTeam={() => {}} onCreateTraining={() => {}} />);
+    render(<CoachDashboard token="t" onOpenEvent={() => {}} onOpenTeam={() => {}} onCreateTraining={() => {}} onCreateListing={() => {}} />);
 
     expect(await screen.findByText("Нет ближайших событий")).toBeTruthy();
     expect(screen.getByText("Новых заявок")).toBeTruthy();
+  });
+
+  it("offers the first listing only when the coach has none", async () => {
+    vi.mocked(getCalendar).mockResolvedValue([]);
+    vi.mocked(listCoachPendingBookings).mockResolvedValue([]);
+    const onCreateListing = vi.fn();
+    const view = render(<CoachDashboard token="t" onOpenEvent={() => {}} onOpenTeam={() => {}} onCreateTraining={() => {}} onCreateListing={onCreateListing} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Создать объявление" }));
+    expect(onCreateListing).toHaveBeenCalledOnce();
+
+    view.unmount();
+    vi.mocked(listMyListings).mockResolvedValue([{}] as never);
+    render(<CoachDashboard token="t" onOpenEvent={() => {}} onOpenTeam={() => {}} onCreateTraining={() => {}} onCreateListing={onCreateListing} />);
+    expect(await screen.findByText("Нет ближайших событий")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Создать объявление" })).toBeNull();
   });
 });

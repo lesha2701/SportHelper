@@ -26,6 +26,7 @@ const props = {
   userId: "me",
   onOpenMyStats: () => {},
   onOpenTeam: () => {},
+  onMarketplaceAction: () => {},
   onOpenNotifications: () => {},
   unreadNotifications: 0,
   startProfileInSettings: false,

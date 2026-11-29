@@ -88,6 +88,11 @@ describe("booking as a guest", () => {
   });
 });
 
+it("opens the new listing form directly from the coach dashboard", async () => {
+  render(<CoachMarketplaceScreen token="t" myUserId="C1" canCreateListing initialCreateListing />);
+  expect(await screen.findByRole("heading", { name: "Новое объявление" })).toBeTruthy();
+});
+
 describe("returning from sign-in", () => {
   it("opens the booking form of the listing the person wanted", async () => {
     render(<CoachMarketplaceScreen token="t" initialBookListingId="L1" />);
