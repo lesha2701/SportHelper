@@ -269,6 +269,7 @@ export function CoachMarketplaceScreen({
   initialCoachUserId = null,
   initialListingId = null,
   initialBookListingId = null,
+  initialCreateListing = false,
   guest = false,
   onRequireLogin,
   myUserId = null,
@@ -283,6 +284,8 @@ export function CoachMarketplaceScreen({
   initialListingId?: string | null;
   /** Opens straight on this listing's booking form (returning from sign-in). */
   initialBookListingId?: string | null;
+  /** Opens the new listing form directly from the coach dashboard. */
+  initialCreateListing?: boolean;
   /** A visitor without an account: everything is browsable, booking asks them to sign in first. */
   guest?: boolean;
   onRequireLogin?: (listingId: string) => void;
@@ -296,7 +299,9 @@ export function CoachMarketplaceScreen({
 }) {
   const isDesktop = useIsDesktop();
   const [view, setView] = useState<View>(
-    initialBookListingId
+    initialCreateListing
+      ? { screen: "createListing" }
+      : initialBookListingId
       ? { screen: "resumeBooking", listingId: initialBookListingId }
       : initialListingId
         ? { screen: "profile", listingId: initialListingId, coachUserId: null }

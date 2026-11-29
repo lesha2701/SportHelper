@@ -10,6 +10,7 @@ interface DashboardScreenProps {
   onOpenEvent: (event: CalendarEvent) => void;
   onOpenTeam: (teamId: string) => void;
   onCreateTraining: () => void;
+  onMarketplaceAction: () => void;
   onOpenMyStats: () => void;
 }
 
@@ -22,6 +23,7 @@ export function DashboardScreen({
   onOpenEvent,
   onOpenTeam,
   onCreateTraining,
+  onMarketplaceAction,
   onOpenMyStats,
 }: DashboardScreenProps) {
   const { state } = useProfile();
@@ -34,7 +36,7 @@ export function DashboardScreen({
   }
 
   if (state.data.activeMode === "coach") {
-    return <CoachDashboard token={token} onOpenEvent={onOpenEvent} onOpenTeam={onOpenTeam} onCreateTraining={onCreateTraining} />;
+    return <CoachDashboard token={token} onOpenEvent={onOpenEvent} onOpenTeam={onOpenTeam} onCreateTraining={onCreateTraining} onCreateListing={onMarketplaceAction} />;
   }
 
   return (
@@ -43,6 +45,7 @@ export function DashboardScreen({
       userId={userId}
       onOpenEvent={onOpenEvent}
       onCreateTraining={onCreateTraining}
+      onFindCoach={onMarketplaceAction}
       onOpenMyStats={onOpenMyStats}
     />
   );
