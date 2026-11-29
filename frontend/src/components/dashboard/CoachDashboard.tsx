@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { listMyTeams } from "../../api/teams";
 import { getCalendar } from "../../api/calendar";
 import { listCoachPendingBookings } from "../../api/bookings";
+import { listMyListings } from "../../api/coachListings";
 import { getTeamStats } from "../../api/stats";
 import { listTeamMatches } from "../../api/matches";
 import { ApiError } from "../../api/client";
@@ -17,6 +18,7 @@ import { formatRate } from "../../types/stats";
 import type { Match } from "../../types/match";
 import styles from "./dashboard.module.css";
 import { WeekOverview } from "./WeekOverview";
+import { DashboardActionCard } from "./DashboardActionCard";
 import { count } from "../../lib/plural";
 import { TEAM_FEATURES_VISIBLE, isVisibleCalendarEvent } from "../../featureVisibility";
 
@@ -66,16 +68,28 @@ export function CoachDashboard({
   onOpenEvent,
   onOpenTeam,
   onCreateTraining,
+  onCreateListing,
 }: {
   token: string;
   onOpenEvent: (event: CalendarEvent) => void;
   onOpenTeam: (teamId: string) => void;
   onCreateTraining: () => void;
+  onCreateListing: () => void;
 }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
   const [statsState, setStatsState] = useState<StatsState>({ status: "loading" });
   const [matchesState, setMatchesState] = useState<MatchesState>({ status: "loading" });
+  const [hasListings, setHasListings] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setHasListings(null);
+    listMyListings(token)
+      .then((listings) => { if (active) setHasListings(listings.length > 0); })
+      .catch(() => { if (active) setHasListings(null); });
+    return () => { active = false; };
+  }, [token]);
 
   const load = useCallback(() => {
     setState({ status: "loading" });
@@ -125,7 +139,7 @@ export function CoachDashboard({
     return <StateScreen kind="error" title="Не удалось загрузить главную" description={state.message} onRetry={load} />;
   }
   if (state.status === "empty" || !TEAM_FEATURES_VISIBLE) {
-    return <CoachWithoutTeam token={token} events={state.events} onOpenEvent={onOpenEvent} />;
+    return <CoachWithoutTeam token={token} events={state.events} onOpenEvent={onOpenEvent} showListingPrompt={hasListings === false} onCreateListing={onCreateListing} />;
   }
 
   const { teams, events } = state;
@@ -165,6 +179,8 @@ export function CoachDashboard({
         <p className={styles.heroLabel}>Главная</p>
         <h1 className={styles.heroTitle}>Тренерская панель</h1>
       </div>
+
+      {hasListings === false && <CoachListingPrompt onCreateListing={onCreateListing} />}
 
       {teams.length > 1 && (
         <div className={styles.teamSwitcher}>
@@ -369,7 +385,18 @@ function NextEventCard({ nextEvent, onOpenEvent }: { nextEvent: CalendarEvent | 
 }
 
 /** A coach who is not in a team yet (the marketplace coach): the nearest event, this week and their own numbers instead of an empty screen. */
-function CoachWithoutTeam({ token, events, onOpenEvent }: { token: string; events: CalendarEvent[]; onOpenEvent: (event: CalendarEvent) => void }) {
+function CoachListingPrompt({ onCreateListing }: { onCreateListing: () => void }) {
+  return <DashboardActionCard
+    title="Время создать первое объявление"
+    description="Расскажите о своих занятиях, чтобы спортсмены могли найти вас и записаться."
+    actions={[{ label: "Создать объявление", icon: "plus", onClick: onCreateListing }]}
+  />;
+}
+
+function CoachWithoutTeam({ token, events, onOpenEvent, showListingPrompt, onCreateListing }: {
+  token: string; events: CalendarEvent[]; onOpenEvent: (event: CalendarEvent) => void;
+  showListingPrompt: boolean; onCreateListing: () => void;
+}) {
   const [pending, setPending] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -399,6 +426,8 @@ function CoachWithoutTeam({ token, events, onOpenEvent }: { token: string; event
         <p className={styles.heroLabel}>Главная</p>
         <h1 className={styles.heroTitle}>Тренерская панель</h1>
       </div>
+
+      {showListingPrompt && <CoachListingPrompt onCreateListing={onCreateListing} />}
 
       <div className={styles.bento}>
         <NextEventCard nextEvent={nextEvent} onOpenEvent={onOpenEvent} />

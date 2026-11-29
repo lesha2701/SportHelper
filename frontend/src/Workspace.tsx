@@ -81,6 +81,7 @@ interface MarketplaceIntent {
   coachUserId: string | null;
   listingId: string | null;
   bookListingId: string | null;
+  createListing?: boolean;
 }
 
 function readMarketplaceIntent(): MarketplaceIntent | null {
@@ -181,6 +182,7 @@ export function CoachTabContent({
   onOpenEvent,
   onOpenTeam,
   onCreateTraining,
+  onMarketplaceAction,
   onOpenNotifications,
   unreadNotifications,
   startProfileInSettings,
@@ -196,6 +198,7 @@ export function CoachTabContent({
   onOpenEvent: (event: CalendarEvent) => void;
   onOpenTeam: (teamId: string) => void;
   onCreateTraining: () => void;
+  onMarketplaceAction: () => void;
   onOpenNotifications: () => void;
   unreadNotifications: number;
   startProfileInSettings: boolean;
@@ -212,6 +215,7 @@ export function CoachTabContent({
           onOpenEvent={onOpenEvent}
           onOpenTeam={onOpenTeam}
           onCreateTraining={onCreateTraining}
+          onMarketplaceAction={onMarketplaceAction}
           onOpenMyStats={onOpenMyStats}
         />
       );
@@ -222,11 +226,12 @@ export function CoachTabContent({
     case "coaches":
       return (
         <CoachMarketplaceScreen
-          key={`${initialCoachUserId ?? "list"}|${marketplaceStart?.listingId ?? ""}|${marketplaceStart?.bookListingId ?? ""}`}
+          key={`${initialCoachUserId ?? "list"}|${marketplaceStart?.listingId ?? ""}|${marketplaceStart?.bookListingId ?? ""}|${marketplaceStart?.createListing ?? false}`}
           token={token}
           initialCoachUserId={initialCoachUserId}
           initialListingId={marketplaceStart?.listingId ?? null}
           initialBookListingId={marketplaceStart?.bookListingId ?? null}
+          initialCreateListing={marketplaceStart?.createListing ?? false}
           myUserId={userId}
           canCreateListing
           createListingRequest={headingRequest}
@@ -643,6 +648,11 @@ function MainContent({
             onOpenEvent={(event) => setOverlay(calendarEventToOverlay(event))}
             onOpenTeam={(teamId) => setOverlay({ kind: "team", teamId })}
             onCreateTraining={onCreateTraining}
+            onMarketplaceAction={() => {
+              setMarketplaceCoachId(null);
+              setMarketplaceStart({ coachUserId: null, listingId: null, bookListingId: null, createListing: true });
+              setCoachTab("coaches");
+            }}
             onOpenNotifications={() => setOverlay({ kind: "notifications" })}
             unreadNotifications={unreadNotifications}
             startProfileInSettings={profileSettingsRequested}
@@ -706,6 +716,11 @@ function MainContent({
               onOpenEvent={(event) => setOverlay(calendarEventToOverlay(event))}
               onOpenTeam={(teamId) => setOverlay({ kind: "team", teamId })}
               onCreateTraining={() => setOverlay({ kind: "training-create" })}
+              onMarketplaceAction={() => {
+                setMarketplaceCoachId(null);
+                setMarketplaceStart(null);
+                setPlayerTab("coaches");
+              }}
               onOpenMyStats={() => setOverlay({ kind: "my-stats" })}
             />
           )}
