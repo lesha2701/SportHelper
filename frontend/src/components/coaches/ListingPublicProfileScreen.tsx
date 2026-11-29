@@ -86,28 +86,24 @@ export function ListingPublicProfileScreen({
         return (
           <div className={styles.listingLayout}>
             <div className={styles.listingMain}>
-            <div className={profileStyles.card}>
-              <div className={styles.profileHero}>
+            <div className={`${profileStyles.card} ${styles.publicHeroCard}`}>
+              <div className={styles.publicProfileHero}>
                 {listing.coachPhotoUrl ? (
-                  <img className={styles.profileAvatarLg} src={listing.coachPhotoUrl} alt="" />
+                  <img className={styles.publicProfileAvatar} src={listing.coachPhotoUrl} alt="" />
                 ) : (
-                  <div className={styles.profileAvatarLg}>{listing.coachFullName.charAt(0).toUpperCase()}</div>
+                  <div className={styles.publicProfileAvatar}>{listing.coachFullName.charAt(0).toUpperCase()}</div>
                 )}
-                <div>
+                <div className={styles.publicProfileIdentity}>
+                  <span className={styles.publicEyebrow}>Занятие с тренером</span>
                   <TitleWithBack onBack={onBack}>
-                    <h1 className={profileStyles.title}>{listing.title}</h1>
+                    <h1 className={styles.publicProfileName}>{listing.title}</h1>
                   </TitleWithBack>
-                  <p className={profileStyles.subtitle}>
-                    {listing.coachFullName}
-                    {listing.coachIsPro && <ProBadge />}
-                    {" "}· {listing.sport}
-                    {listing.experienceYears !== null ? ` · ${years(listing.experienceYears)} опыта` : ""}
-                  </p>
-                  {listing.averageRating !== null && (
-                    <p className={profileStyles.subtitle}>
-                      <span className={styles.starRating}>★ {listing.averageRating.toFixed(1)}</span> ({count(listing.reviewCount, "отзыв", "отзыва", "отзывов")})
-                    </p>
-                  )}
+                  <div className={styles.publicProfileMeta}>
+                    <span>{listing.coachFullName}{listing.coachIsPro && <ProBadge />}</span>
+                    <span>{listing.sport}</span>
+                    {listing.experienceYears !== null && <span>{years(listing.experienceYears)} опыта</span>}
+                    {listing.averageRating !== null && <span><span className={styles.starRating}>★ {listing.averageRating.toFixed(1)}</span> · {count(listing.reviewCount, "отзыв", "отзыва", "отзывов")}</span>}
+                  </div>
                 </div>
               </div>
 
@@ -126,21 +122,22 @@ export function ListingPublicProfileScreen({
               })()}
 
               {listing.description && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowValue}>{listing.description}</span>
-                </div>
+                <section className={styles.publicProse}>
+                  <h2>О занятии</h2>
+                  <p>{listing.description}</p>
+                </section>
               )}
               {listing.coachDescription && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>О тренере</span>
-                  <span className={profileStyles.rowValue}>{listing.coachDescription}</span>
-                </div>
+                <section className={styles.publicProse}>
+                  <h2>О тренере</h2>
+                  <p>{listing.coachDescription}</p>
+                </section>
               )}
 
             </div>
 
-            <div className={profileStyles.card}>
-              <h2 className={profileStyles.title}>Расписание</h2>
+            <div className={`${profileStyles.card} ${styles.publicSectionCard}`}>
+              <h2 className={styles.publicSectionTitle}>Расписание</h2>
               {listing.availability.length === 0 && listing.oneOffDates.length === 0 && (
                 <p className={profileStyles.subtitle}>Пока нет доступного времени.</p>
               )}
@@ -167,8 +164,8 @@ export function ListingPublicProfileScreen({
               )}
             </div>
 
-            <div className={profileStyles.card}>
-              <h2 className={profileStyles.title}>Отзывы ({listing.reviewCount})</h2>
+            <div className={`${profileStyles.card} ${styles.publicSectionCard}`}>
+              <h2 className={styles.publicSectionTitle}>Отзывы <span>({listing.reviewCount})</span></h2>
               {listing.recentReviews.length === 0 && <p className={profileStyles.subtitle}>Пока нет отзывов.</p>}
               {listing.recentReviews.map((review) => (
                 <div className={styles.reviewRow} key={review.id}>
@@ -183,40 +180,32 @@ export function ListingPublicProfileScreen({
             </div>
 
             <aside className={`${profileStyles.card} ${styles.listingAside}`}>
-              <div className={profileStyles.row}>
-                <span className={profileStyles.rowLabel}>Цена</span>
-                <span className={profileStyles.rowValue}>
-                  {listing.pricePerSession !== null ? `${listing.pricePerSession} ${listing.currency}` : "Не указана"}
-                  {listing.sessionDurationMinutes ? ` / ${listing.sessionDurationMinutes} мин` : ""}
-                </span>
+              <div className={styles.listingPrice}>
+                <span>Стоимость занятия</span>
+                <strong>{listing.pricePerSession !== null ? `${listing.pricePerSession.toLocaleString("ru-RU")} ${listing.currency === "RUB" ? "₽" : listing.currency}` : "Цена не указана"}</strong>
+                {listing.sessionDurationMinutes && <small>{listing.sessionDurationMinutes} мин за занятие</small>}
               </div>
-              {formats && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>Формат</span>
-                  <span className={profileStyles.rowValue}>{formats}</span>
-                </div>
-              )}
-              {listing.location && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>Город</span>
-                  <span className={profileStyles.rowValue}>{listing.location}</span>
-                </div>
-              )}
+              {(formats || listing.location) && <div className={styles.listingFacts}>
+                {formats && <div><span>Формат</span><strong>{formats}</strong></div>}
+                {listing.location && <div><span>Город</span><strong>{listing.location}</strong></div>}
+              </div>}
 
-              <div className={profileStyles.formActions}>
-                {canFavorite && listing.coachUserId !== ownUserId && (
-                  <button type="button" className={profileStyles.buttonSecondary} aria-pressed={!!listing.isFavorite} disabled={favoritePending} onClick={() => void toggleFavorite(listing)}>
-                    {listing.isFavorite ? "♥ В избранном" : "♡ В избранное"}
-                  </button>
-                )}
+              <div className={styles.listingAsideActions}>
                 {listing.coachUserId !== ownUserId && (
                   <button type="button" className={profileStyles.buttonPrimary} onClick={() => onBook(listing)}>
                     Записаться
                   </button>
                 )}
-                <ReportButton targetType="listing" targetId={listing.id} ownerUserId={listing.coachUserId} label="Пожаловаться на объявление" />
+                {canFavorite && listing.coachUserId !== ownUserId && (
+                  <button type="button" className={profileStyles.buttonSecondary} aria-pressed={!!listing.isFavorite} disabled={favoritePending} onClick={() => void toggleFavorite(listing)}>
+                    {listing.isFavorite ? "♥ В избранном" : "♡ В избранное"}
+                  </button>
+                )}
               </div>
               {favoriteError && <p role="alert" className={styles.favoriteError}>{favoriteError}</p>}
+              <div className={styles.publicReportAction}>
+                <ReportButton targetType="listing" targetId={listing.id} ownerUserId={listing.coachUserId} label="Пожаловаться на объявление" className={styles.publicReportButton} />
+              </div>
             </aside>
           </div>
         );

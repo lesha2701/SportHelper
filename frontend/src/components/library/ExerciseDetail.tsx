@@ -20,6 +20,7 @@ import { SKILL_LEVEL_LABELS } from "../../types/profile";
 import type { Exercise } from "../../types/exercise";
 import type { Team } from "../../types/team";
 import profileStyles from "../profile/profile.module.css";
+import { DetailProse } from "../profile/DetailProse";
 import styles from "../teams/teams.module.css";
 import libraryStyles from "./library.module.css";
 import { photoVideoGallery } from "../shared/MediaLightbox";
@@ -155,18 +156,8 @@ export function ExerciseDetail({
           );
         })()}
 
-        {exercise.description && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Описание</span>
-            <span className={profileStyles.rowValue}>{exercise.description}</span>
-          </div>
-        )}
-        {exercise.goal && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Цель</span>
-            <span className={profileStyles.rowValue}>{exercise.goal}</span>
-          </div>
-        )}
+        {exercise.description && <DetailProse title="Описание">{exercise.description}</DetailProse>}
+        {exercise.goal && <DetailProse title="Цель">{exercise.goal}</DetailProse>}
         {exercise.difficulty && (
           <div className={profileStyles.row}>
             <span className={profileStyles.rowLabel}>Сложность</span>
@@ -203,30 +194,10 @@ export function ExerciseDetail({
             <span className={profileStyles.rowValue}>{exercise.equipment}</span>
           </div>
         )}
-        {exercise.technique && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Техника</span>
-            <span className={profileStyles.rowValue}>{exercise.technique}</span>
-          </div>
-        )}
-        {exercise.commonMistakes && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Типичные ошибки</span>
-            <span className={profileStyles.rowValue}>{exercise.commonMistakes}</span>
-          </div>
-        )}
-        {exercise.warnings && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Предупреждения</span>
-            <span className={profileStyles.rowValue}>{exercise.warnings}</span>
-          </div>
-        )}
-        {exercise.coachComment && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Комментарий тренера</span>
-            <span className={profileStyles.rowValue}>{exercise.coachComment}</span>
-          </div>
-        )}
+        {exercise.technique && <DetailProse title="Техника">{exercise.technique}</DetailProse>}
+        {exercise.commonMistakes && <DetailProse title="Типичные ошибки">{exercise.commonMistakes}</DetailProse>}
+        {exercise.warnings && <DetailProse title="Предупреждения">{exercise.warnings}</DetailProse>}
+        {exercise.coachComment && <DetailProse title="Комментарий тренера">{exercise.coachComment}</DetailProse>}
       </div>
 
       {isOwner && (

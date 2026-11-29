@@ -34,6 +34,7 @@ import {
   type TrainingWorkout,
 } from "../../types/training";
 import profileStyles from "../profile/profile.module.css";
+import { DetailProse } from "../profile/DetailProse";
 import styles from "../teams/teams.module.css";
 import libraryStyles from "../library/library.module.css";
 import confirmModalStyles from "../shared/ConfirmModal.module.css";
@@ -157,7 +158,7 @@ function WorkoutResultCard({ workout }: { workout: TrainingWorkout }) {
           </span>
         </div>
       )}
-      {workout.note && <p className={profileStyles.subtitle}>Заметка: {workout.note}</p>}
+      {workout.note && <DetailProse title="Заметка">{workout.note}</DetailProse>}
     </div>
   );
 }
@@ -497,14 +498,7 @@ export function TrainingDetail({
             <span className={profileStyles.rowValue}>{training.location}</span>
           </div>
         )}
-        {training.description && !checklist && (
-          <div className={profileStyles.row}>
-            <span className={profileStyles.rowLabel}>Описание</span>
-            <span className={profileStyles.rowValue} style={{ whiteSpace: "pre-line", textAlign: "left" }}>
-              {training.description}
-            </span>
-          </div>
-        )}
+        {training.description && !checklist && <DetailProse title="Описание">{training.description}</DetailProse>}
         {training.reminderMinutesBefore !== null && (
           <div className={profileStyles.row}>
             <span className={profileStyles.rowLabel}>Напоминание</span>

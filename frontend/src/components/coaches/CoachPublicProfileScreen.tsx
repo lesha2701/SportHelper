@@ -66,73 +66,69 @@ export function CoachPublicProfileScreen({
 
         return (
           <>
-            <div className={profileStyles.card}>
-              <div className={styles.profileHero}>
+            <div className={`${profileStyles.card} ${styles.publicHeroCard}`}>
+              <div className={styles.publicProfileHero}>
                 {profile.avatarFileId ? (
-                  <AuthenticatedImage token={token} fileId={profile.avatarFileId} alt="" className={styles.profileAvatarLg} zoomable />
+                  <AuthenticatedImage token={token} fileId={profile.avatarFileId} alt="" className={styles.publicProfileAvatar} zoomable />
                 ) : profile.photoUrl ? (
-                  <img className={styles.profileAvatarLg} src={profile.photoUrl} alt="" />
+                  <img className={styles.publicProfileAvatar} src={profile.photoUrl} alt="" />
                 ) : (
-                  <div className={styles.profileAvatarLg}>{profile.fullName.charAt(0).toUpperCase()}</div>
+                  <div className={styles.publicProfileAvatar}>{profile.fullName.charAt(0).toUpperCase()}</div>
                 )}
-                <div>
+                <div className={styles.publicProfileIdentity}>
+                  <span className={styles.publicEyebrow}>Профиль тренера</span>
                   <TitleWithBack onBack={onBack}>
-                    <h1 className={profileStyles.title}>
+                    <h1 className={styles.publicProfileName}>
                       {profile.fullName}
                       {profile.isPro && <ProBadge />}
                     </h1>
                   </TitleWithBack>
-                  <p className={profileStyles.subtitle}>
-                    {[profile.specialization, profile.sport].filter(Boolean).join(" · ")}
-                    {profile.experienceYears !== null ? ` · ${years(profile.experienceYears)} опыта` : ""}
-                  </p>
-                  {profile.averageRating !== null && (
-                    <p className={profileStyles.subtitle}>
-                      <span className={styles.starRating}>★ {profile.averageRating.toFixed(1)}</span> ({count(profile.reviewCount, "отзыв", "отзыва", "отзывов")})
-                    </p>
-                  )}
+                  <div className={styles.publicProfileMeta}>
+                    {profile.specialization && <span>{profile.specialization}</span>}
+                    {profile.sport && <span>{profile.sport}</span>}
+                    {profile.experienceYears !== null && <span>{years(profile.experienceYears)} опыта</span>}
+                    {profile.averageRating !== null && <span><span className={styles.starRating}>★ {profile.averageRating.toFixed(1)}</span> · {count(profile.reviewCount, "отзыв", "отзыва", "отзывов")}</span>}
+                  </div>
                 </div>
-              </div>
-
-              <div className={profileStyles.formActions}>
-                <ReportButton targetType="user" targetId={profile.userId} ownerUserId={profile.userId} label="Пожаловаться на профиль" />
               </div>
 
               {profile.description && (
-                <div className={profileStyles.row}>
-                  <span className={profileStyles.rowLabel}>О себе</span>
-                  <span className={profileStyles.rowValue}>{profile.description}</span>
-                </div>
+                <section className={styles.publicProse}>
+                  <h2>О тренере</h2>
+                  <p>{profile.description}</p>
+                </section>
               )}
+              <div className={styles.publicReportAction}>
+                <ReportButton targetType="user" targetId={profile.userId} ownerUserId={profile.userId} label="Пожаловаться на профиль" className={styles.publicReportButton} />
+              </div>
             </div>
 
             <AchievementsGallery token={token} userId={profile.userId} editable={false} />
 
-            <div className={profileStyles.card}>
-              <h2 className={profileStyles.title}>Объявления</h2>
+            <div className={`${profileStyles.card} ${styles.publicSectionCard}`}>
+              <h2 className={styles.publicSectionTitle}>Объявления</h2>
               {listings.length === 0 && <p className={profileStyles.subtitle}>Пока нет опубликованных объявлений.</p>}
               {listings.map((listing) => (
                 <button
                   key={listing.id}
                   type="button"
-                  className={styles.bookingRow}
+                  className={styles.publicListingRow}
                   onClick={() => onOpenListing(listing.id)}
-                  style={{ width: "100%", textAlign: "left", background: "none", border: "none", cursor: "pointer" }}
                 >
-                  <div>
-                    <p className={profileStyles.rowValue}>{listing.title}</p>
-                    <p className={profileStyles.subtitle}>
-                      {listing.pricePerSession !== null ? `${listing.pricePerSession} ${listing.currency}` : "Цена не указана"}
+                  <div className={styles.publicListingText}>
+                    <strong>{listing.title}</strong>
+                    <span>
+                      {listing.pricePerSession !== null ? `${listing.pricePerSession.toLocaleString("ru-RU")} ${listing.currency === "RUB" ? "₽" : listing.currency}` : "Цена не указана"}
                       {listing.location ? ` · ${listing.location}` : ""}
-                    </p>
+                    </span>
                   </div>
                   <Icon name="chevron-right" size={16} />
                 </button>
               ))}
             </div>
 
-            <div className={profileStyles.card}>
-              <h2 className={profileStyles.title}>Отзывы ({reviews.length})</h2>
+            <div className={`${profileStyles.card} ${styles.publicSectionCard}`}>
+              <h2 className={styles.publicSectionTitle}>Отзывы <span>({reviews.length})</span></h2>
               {reviews.length === 0 && <p className={profileStyles.subtitle}>Пока нет отзывов.</p>}
               {reviews.map((review) => (
                 <div className={styles.reviewRow} key={review.id}>

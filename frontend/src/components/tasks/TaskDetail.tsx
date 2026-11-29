@@ -17,6 +17,7 @@ import { AuthenticatedVideo } from "../shared/AuthenticatedVideo";
 import { FilePicker } from "../shared/FilePicker";
 import { TASK_STATUS_LABELS, TASK_TARGET_LABELS, type Task, type TaskAssignment } from "../../types/task";
 import profileStyles from "../profile/profile.module.css";
+import { DetailProse } from "../profile/DetailProse";
 import styles from "../teams/teams.module.css";
 import libraryStyles from "../library/library.module.css";
 import { photoVideoGallery } from "../shared/MediaLightbox";
@@ -197,12 +198,7 @@ export function TaskDetail({
 
   const renderAssignmentBody = (a: TaskAssignment) => (
     <>
-      {a.comment && (
-        <div className={profileStyles.row}>
-          <span className={profileStyles.rowLabel}>Комментарий</span>
-          <span className={profileStyles.rowValue}>{a.comment}</span>
-        </div>
-      )}
+      {a.comment && <DetailProse title="Комментарий">{a.comment}</DetailProse>}
       {(a.sets !== null || a.reps !== null) && (
         <div className={profileStyles.row}>
           <span className={profileStyles.rowLabel}>Подходы / повторения</span>
@@ -252,12 +248,7 @@ export function TaskDetail({
           })()}
         </>
       )}
-      {a.coachComment && (
-        <div className={profileStyles.row}>
-          <span className={profileStyles.rowLabel}>Комментарий тренера</span>
-          <span className={profileStyles.rowValue}>{a.coachComment}</span>
-        </div>
-      )}
+      {a.coachComment && <DetailProse title="Комментарий тренера">{a.coachComment}</DetailProse>}
     </>
   );
 
@@ -270,7 +261,7 @@ export function TaskDetail({
           </TitleWithBack>
           {!canManage && myAssignment && <span className={styles.badge}>{TASK_STATUS_LABELS[myAssignment.status]}</span>}
         </div>
-        {task.description && <p className={profileStyles.subtitle}>{task.description}</p>}
+        {task.description && <DetailProse title="Описание">{task.description}</DetailProse>}
         {deadlineLabel && (
           <div className={profileStyles.row}>
             <span className={profileStyles.rowLabel}>Дедлайн</span>

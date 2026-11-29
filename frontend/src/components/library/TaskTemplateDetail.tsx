@@ -5,6 +5,7 @@ import { StateScreen } from "../StateScreen";
 import { ConfirmModal } from "../shared/ConfirmModal";
 import type { TaskTemplate } from "../../types/taskTemplate";
 import profileStyles from "../profile/profile.module.css";
+import { DetailProse } from "../profile/DetailProse";
 import styles from "../teams/teams.module.css";
 import { TitleWithBack } from "../shared/BackArrow";
 
@@ -66,7 +67,7 @@ export function TaskTemplateDetail({
         <TitleWithBack onBack={onBack}>
           <h1 className={profileStyles.title}>{template.title}</h1>
         </TitleWithBack>
-        {template.description && <p className={profileStyles.subtitle}>{template.description}</p>}
+        {template.description && <DetailProse title="Описание">{template.description}</DetailProse>}
 
         {template.exercises.length > 0 && (
           <div className={profileStyles.row}>
