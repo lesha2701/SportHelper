@@ -39,6 +39,7 @@ from app.api.routes import (
     notifications,
     onboarding,
     payments,
+    personal_homework,
     players,
     search,
     plans,
@@ -281,6 +282,7 @@ def create_app() -> FastAPI:
     app.include_router(ai.privacy_router)
     app.include_router(onboarding.router)
     app.include_router(bookings.router)
+    app.include_router(personal_homework.router)
     app.include_router(payments.router)
 
     return app

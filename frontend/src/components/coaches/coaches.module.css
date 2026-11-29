@@ -968,12 +968,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
 }
 
 .bookingPlanLabel {
-  font-size: 13px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bookingPlanLabel small {
   color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .bookingPlanAction {
@@ -988,6 +1003,20 @@
   flex-shrink: 0;
   min-height: var(--control-height);
 }
+
+.planPicker { width: min(640px, calc(100vw - 32px)); }
+.planPickerKicker { color: var(--color-link); font: 700 11px/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; }
+.planPickerTitle { margin: 0; color: var(--color-text); font: 500 30px/1.15 var(--font-display); }
+.planPickerList { display: grid; gap: 8px; max-height: 250px; overflow: auto; }
+.planPickerOption { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-alt); color: var(--color-text); text-align: left; cursor: pointer; }
+.planPickerOption strong { font-size: 14px; }
+.planPickerOption span { color: var(--color-text-secondary); font-size: 12px; }
+.planPickerSelected { border-color: var(--color-primary-fill); box-shadow: inset 0 0 0 1px var(--color-primary-fill); }
+.planPickerPreview { display: grid; gap: 7px; padding: 16px; border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.planPickerPreview strong { color: var(--color-link); font-size: 13px; }
+.planPickerPreview p { margin: 0; color: var(--color-text); line-height: 1.55; }
+.planPickerPreview span { color: var(--color-text-secondary); font-size: 12px; }
+@media (max-width: 600px) { .bookingPlanRow, .planPickerOption { align-items: flex-start; flex-direction: column; } }
 
 .bookingStatus {
   font-size: 12px;

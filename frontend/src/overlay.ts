@@ -32,6 +32,8 @@ export function notificationToOverlay(category: NotificationCategory, entityId: 
   switch (category) {
     case "training_reminder":
     case "new_training":
+    case "session_plan":
+    case "personal_homework":
       return { kind: "training-detail", trainingId: entityId };
     case "new_match":
       return { kind: "match-detail", matchId: entityId };

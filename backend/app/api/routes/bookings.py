@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from uuid import UUID
+from datetime import datetime, timezone
+from uuid import UUID, uuid4
 
 import asyncpg
 from fastapi import APIRouter, Depends, Request
@@ -14,6 +15,7 @@ from app.repositories import bookings as bookings_repo
 from app.repositories import coach_listings as listings_repo
 from app.repositories import coach_reviews as coach_reviews_repo
 from app.repositories import match_attribution
+from app.repositories import notifications as notifications_repo
 from app.repositories import payments as payments_repo
 from app.repositories import player_reviews as player_reviews_repo
 from app.repositories import plans as plans_repo
@@ -194,11 +196,26 @@ async def set_booking_plan(
         raise ForbiddenError("you can only set the plan on your own bookings")
     if booking["training_id"] is None:
         raise APIError("booking has no session yet — confirm it first", code="booking_not_confirmed", status_code=409)
+    if booking["status"] != "confirmed" or booking["training_status"] == "cancelled":
+        raise APIError("занятие отменено", code="booking_not_confirmed", status_code=409)
     if payload.plan_id is not None:
         plan = await plans_repo.get_plan(conn, payload.plan_id)
         if plan is None or plan["owner_id"] != user["id"]:
             raise NotFoundError("plan not found")
-    await trainings_repo.update_training(conn, booking["training_id"], plan_id=payload.plan_id)
+    if booking["training_plan_id"] != payload.plan_id:
+        if conn is None:  # In-memory repository used by API contract tests.
+            await trainings_repo.update_training(conn, booking["training_id"], plan_id=payload.plan_id)
+        else:
+            async with conn.transaction():
+                await trainings_repo.update_training(conn, booking["training_id"], plan_id=payload.plan_id)
+                await notifications_repo.create_or_reschedule(
+                    conn, user_id=booking["athlete_user_id"], category="session_plan",
+                    title="План занятия обновлён",
+                    body="Тренер подготовил план занятия. Откройте тренировку, чтобы посмотреть упражнения."
+                    if payload.plan_id else "Тренер изменил план занятия.",
+                    entity_type="training", entity_id=booking["training_id"],
+                    send_at=datetime.now(timezone.utc), dedup_key=f"session_plan:{booking_id}:{uuid4()}",
+                )
     updated = await bookings_repo.get_booking(conn, booking_id)
     return await _to_out(conn, updated, user["id"])
 

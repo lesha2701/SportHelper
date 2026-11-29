@@ -18,6 +18,7 @@ from app.integrations.yandex_disk import YandexDiskClient, YandexDiskError
 from app.api.routes.teams import _team_out
 from app.repositories import exercises as exercises_repo
 from app.repositories import files as files_repo
+from app.repositories import personal_homework as homework_repo
 from app.repositories import teams as teams_repo
 from app.repositories import users as users_repo
 from app.schemas.team import TeamOut
@@ -171,6 +172,8 @@ async def download_file(
                     if await teams_repo.get_member(conn, team_id, user["id"]) is not None:
                         visible = True
                         break
+                if not visible and conn is not None:
+                    visible = await homework_repo.athlete_can_view_exercise(conn, file_record["entity_id"], user["id"])
             if not visible:
                 raise ForbiddenError("you do not have access to this file")
     elif access_level in ("TEAM", "COACHES_ONLY"):

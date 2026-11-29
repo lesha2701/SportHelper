@@ -17,7 +17,9 @@ export type NotificationCategory =
   | "match_offer"
   | "match_offer_reply"
   | "post_review"
-  | "post_comment";
+  | "post_comment"
+  | "session_plan"
+  | "personal_homework";
 
 export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> = {
   training_reminder: "Напоминания о тренировках",
@@ -39,6 +41,8 @@ export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> 
   match_offer_reply: "Ответы тренеров на мою заявку на подбор",
   post_review: "Решения администраторов по моим статьям",
   post_comment: "Комментарии к моим статьям",
+  session_plan: "Изменения плана личного занятия",
+  personal_homework: "Домашние задания после занятий",
 };
 
 export interface NotificationPreference {

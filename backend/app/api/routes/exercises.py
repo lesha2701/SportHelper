@@ -14,6 +14,7 @@ from app.integrations.yandex_disk import YandexDiskError
 from app.repositories import exercises as exercises_repo
 from app.repositories import files as files_repo
 from app.repositories import profiles as profiles_repo
+from app.repositories import personal_homework as homework_repo
 from app.repositories import teams as teams_repo
 from app.schemas.exercise import ExerciseIn, ExerciseOut, ShareExerciseIn
 from app.services.uploads import (
@@ -93,6 +94,8 @@ async def get_exercise(
             if await teams_repo.get_member(conn, team_id, user["id"]) is not None:
                 visible = True
                 break
+        if not visible and conn is not None:
+            visible = await homework_repo.athlete_can_view_exercise(conn, exercise_id, user["id"])
         if not visible:
             raise ForbiddenError("you do not have access to this exercise")
     return await _exercise_out(conn, exercise)

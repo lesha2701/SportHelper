@@ -30,6 +30,8 @@ const CATEGORY_ICON: Record<NotificationCategory, IconName> = {
   match_offer_reply: "users",
   post_review: "clipboard",
   post_comment: "message",
+  session_plan: "book",
+  personal_homework: "clipboard",
 };
 
 function formatSendAt(iso: string): string {
