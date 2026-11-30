@@ -18,14 +18,13 @@ interface SportSelectProps {
 export function SportSelect({ value, onChange, label = "Вид спорта", required = true, placeholder = "Выберите вид спорта", disabled, managed = false }: SportSelectProps) {
   const [enabled, setEnabled] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!managed) return;
     let active = true;
     void listSports().then((items) => { if (active) setEnabled(items); })
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [managed, attempt]);
+  }, [managed]);
   const options = managed ? enabled : COMMON_SPORTS;
   const legacy = value && !options.includes(value) ? value : null;
   return (
@@ -45,7 +44,7 @@ export function SportSelect({ value, onChange, label = "Вид спорта", re
         ))}
       </select>
       </label>
-      {managed && failed && <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Повторить загрузку видов спорта</button>}
+      {managed && failed && <span role="alert">Не удалось загрузить виды спорта. Обновите страницу.</span>}
     </div>
   );
 }
