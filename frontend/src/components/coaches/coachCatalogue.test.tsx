@@ -17,6 +17,7 @@ vi.mock("../../api/coaches", () => ({
   listCoachPublicReviews: vi.fn(() => new Promise(() => {})),
 }));
 vi.mock("../../api/bookings", () => ({ createBooking: vi.fn() }));
+vi.mock("../../api/sports", () => ({ listSports: async () => ["Футбол", "ОФП"] }));
 vi.mock("../../hooks/useIsDesktop", () => ({ useIsDesktop: () => false }));
 vi.mock("../shared/AuthenticatedImage", () => ({ AuthenticatedImage: () => <div /> }));
 vi.mock("../shared/AuthenticatedVideo", () => ({ AuthenticatedVideo: () => <div /> }));
@@ -75,6 +76,19 @@ describe("the coaches tab for a coach", () => {
 });
 
 describe("the coaches tab for everyone else", () => {
+  it("uses the profile sport by default and lets the user change or clear it", async () => {
+    render(<CoachMarketplaceScreen token="t" initialSport="ОФП" />);
+    expect(listListings).toHaveBeenLastCalledWith("t", expect.objectContaining({ sport: "ОФП" }));
+    await screen.findByRole("option", { name: "Футбол" });
+    const picker = screen.getByRole("combobox", { name: "Вид спорта" }) as HTMLSelectElement;
+    expect(picker.value).toBe("ОФП");
+    fireEvent.change(picker, { target: { value: "Футбол" } });
+    expect(listListings).toHaveBeenLastCalledWith("t", expect.objectContaining({ sport: "Футбол" }));
+    fireEvent.change(picker, { target: { value: "" } });
+    expect(listListings).toHaveBeenLastCalledWith("t", expect.objectContaining({ sport: undefined }));
+    await screen.findByText("Чужое объявление");
+  });
+
   it("has no create button for a player or a guest, and shows every listing to a guest", async () => {
     render(<CoachMarketplaceScreen token="t" myUserId="player-1" />);
     await screen.findByText("Моё объявление");

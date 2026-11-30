@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useProfile } from "@/profile/ProfileProvider";
 import { toFormError } from "@/lib/formError";
+import { apiRequest } from "@/api/client";
+import { useLoad } from "@/lib/useLoad";
+import { SelectField } from "@/ui/SelectField";
 import {
-  COMMON_SPORTS,
   SKILL_LEVEL_LABELS,
   type CoachProfile,
   type PlayerProfile,
@@ -18,7 +20,6 @@ import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 
-const SPORT_OPTIONS = COMMON_SPORTS.map((s) => ({ value: s, title: s }));
 const LEVEL_OPTIONS = (Object.keys(SKILL_LEVEL_LABELS) as SkillLevel[]).map((value) => ({ value, title: SKILL_LEVEL_LABELS[value] }));
 
 /** An optional whole number; null when empty, NaN-safe. */
@@ -28,9 +29,15 @@ function toInt(text: string): number | null {
 }
 
 function SportPicker({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string | null }) {
-  // Older records may hold a free-text sport: keep and show it as an extra option.
-  const options = value && !COMMON_SPORTS.includes(value) ? [...SPORT_OPTIONS, { value, title: value }] : SPORT_OPTIONS;
-  return <Choice label="Вид спорта *" layout="chips" options={options} value={value || null} onChange={onChange} error={error} />;
+  const sports = useLoad(() => apiRequest<string[]>("/api/sports"));
+  const options = [...new Set([...(sports.data ?? []), ...(value ? [value] : [])])];
+  return (
+    <>
+      <SelectField label="Вид спорта *" options={options.map((sport) => ({ value: sport, title: sport }))} value={value} onChange={onChange} />
+      {error && <Notice kind="danger">{error}</Notice>}
+      {sports.error && <Button title="Повторить загрузку видов спорта" variant="secondary" onPress={sports.reload} />}
+    </>
+  );
 }
 
 function PlayerForm({ initial, first, onSaved }: { initial: PlayerProfile | null; first: boolean; onSaved: () => void }) {

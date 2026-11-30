@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { listListings } from "@/api/coachListings";
+import { apiRequest } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
 import { useLoad } from "@/lib/useLoad";
 import { useProfile } from "@/profile/ProfileProvider";
@@ -26,7 +27,6 @@ import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 import { Toggle } from "@/ui/Toggle";
 
-const SPORTS = [{ value: "", title: "Все виды спорта" }, ...COMMON_SPORTS.map((s) => ({ value: s, title: s }))];
 const RATINGS = [
   { value: "any", title: "Любой" },
   { value: "4.5", title: "4.5+" },
@@ -94,7 +94,12 @@ export default function CoachesScreen() {
     sportSet.current = true;
     setApplied((a) => ({ ...a, sport: mySport }));
   }, [mySport]);
-  const sports = mySport && !COMMON_SPORTS.includes(mySport) ? [...SPORTS, { value: mySport, title: mySport }] : SPORTS;
+  const catalogueSports = useLoad(() => apiRequest<string[]>("/api/sports"));
+  const sports = [
+    { value: "", title: "Все виды спорта" },
+    ...[...new Set([...(catalogueSports.data ?? COMMON_SPORTS), mySport, applied.sport].filter(Boolean))]
+      .map((sport) => ({ value: sport, title: sport })),
+  ];
 
   const listings = useLoad(async () => {
     const all = await listListings(toQuery(applied));
@@ -110,7 +115,10 @@ export default function CoachesScreen() {
       {isCoach ? <Button title="Мои предложения" variant="secondary" onPress={() => router.push("/my-listings")} /> : null}
 
       {!isCoach ? <Button title="Подобрать тренера" variant="secondary" onPress={() => router.push("/match-requests")} /> : null}
-      <SelectField label="Вид спорта" options={sports} value={applied.sport} onChange={(sport) => setApplied((a) => ({ ...a, sport }))} />
+      <SelectField label="Вид спорта" options={sports} value={applied.sport} onChange={(sport) => {
+        sportSet.current = true;
+        setApplied((a) => ({ ...a, sport }));
+      }} />
       <Pressable
         accessibilityRole="button"
         onPress={() => {

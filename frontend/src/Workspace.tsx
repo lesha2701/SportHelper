@@ -188,7 +188,9 @@ export function CoachTabContent({
   startProfileInSettings,
   onProfileSettingsOpened,
   headingRequest,
+  profileSport,
 }: {
+  profileSport?: string;
   initialCoachUserId: string | null;
   marketplaceStart: MarketplaceIntent | null;
   tab: CoachTab;
@@ -231,6 +233,7 @@ export function CoachTabContent({
           initialCoachUserId={initialCoachUserId}
           initialListingId={marketplaceStart?.listingId ?? null}
           initialBookListingId={marketplaceStart?.bookListingId ?? null}
+          initialSport={profileSport}
           initialCreateListing={marketplaceStart?.createListing ?? false}
           myUserId={userId}
           canCreateListing
@@ -641,6 +644,7 @@ function MainContent({
             key={tabResetKey}
             initialCoachUserId={marketplaceCoachId}
             marketplaceStart={marketplaceStart}
+            profileSport={state.data.coach?.sport}
             tab={coachTab}
             token={token}
             userId={myUserId ?? ""}
@@ -739,6 +743,7 @@ function MainContent({
               initialListingId={marketplaceStart?.listingId ?? null}
               initialBookListingId={marketplaceStart?.bookListingId ?? null}
               myUserId={myUserId}
+              initialSport={state.status === "ready" ? state.data.player?.sport : undefined}
               canFavorite
             />
           )}

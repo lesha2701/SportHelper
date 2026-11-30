@@ -16,6 +16,7 @@ import { loginUrl, navigate } from "../../router";
 import matchStyles from "./matchRequest.module.css";
 import { useHeadingAction, useHeadingActionVisible } from "../../hooks/useHeadingAction";
 import { useIsDesktop } from "../../hooks/useIsDesktop";
+import { SportSelect } from "../shared/SportSelect";
 import type { CoachListingCard, CoachListingFilters, CoachListingProfile } from "../../types/coachListing";
 import type { Booking } from "../../types/booking";
 import teamStyles from "../teams/teams.module.css";
@@ -266,6 +267,7 @@ function ResumeBooking({
 
 export function CoachMarketplaceScreen({
   token,
+  initialSport = "",
   initialCoachUserId = null,
   initialListingId = null,
   initialBookListingId = null,
@@ -279,6 +281,7 @@ export function CoachMarketplaceScreen({
 }: {
   token: string;
   /** Opens straight on this coach's public profile (e.g. from global search). */
+  initialSport?: string;
   initialCoachUserId?: string | null;
   /** Opens straight on this listing (a shared link). */
   initialListingId?: string | null;
@@ -315,6 +318,8 @@ export function CoachMarketplaceScreen({
   useHeadingActionVisible(view.screen === "list");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [state, setState] = useState<ListState>({ status: "loading" });
+  const [selectedSport, setSelectedSport] = useState<string | null>(null);
+  const sport = selectedSport ?? initialSport;
   const [location, setLocation] = useState("");
   // Text, not numbers, so a field can be empty ('no limit') and typed values can exceed the slider's range.
   const [minPriceText, setMinPriceText] = useState("");
@@ -386,9 +391,9 @@ export function CoachMarketplaceScreen({
   };
 
   useEffect(() => {
-    load({});
+    applyFilters();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, initialSport]);
 
   const parsePrice = (text: string): number | undefined => {
     const value = Number(text.replace(",", "."));
@@ -396,7 +401,7 @@ export function CoachMarketplaceScreen({
   };
 
   const applyFilters = (
-    overrides: Partial<{ location: string; minPriceText: string; maxPriceText: string; minRating?: number; onlineOnly: boolean; favoriteOnly: boolean }> = {},
+    overrides: Partial<{ sport: string; location: string; minPriceText: string; maxPriceText: string; minRating?: number; onlineOnly: boolean; favoriteOnly: boolean }> = {},
   ) => {
     const next = {
       location: overrides.location ?? location,
@@ -407,6 +412,7 @@ export function CoachMarketplaceScreen({
       favoriteOnly: overrides.favoriteOnly ?? favoriteOnly,
     };
     load({
+      sport: (overrides.sport ?? sport) || undefined,
       location: next.location.trim() || undefined,
       min_price: next.minPrice,
       max_price: next.maxPrice,
@@ -417,6 +423,7 @@ export function CoachMarketplaceScreen({
   };
 
   const resetFilters = () => {
+    setSelectedSport("");
     setLocation("");
     setMinPriceText("");
     setMaxPriceText("");
@@ -433,7 +440,7 @@ export function CoachMarketplaceScreen({
         listing={null}
         onBack={() => {
           setView({ screen: "list" });
-          load({});
+          applyFilters();
         }}
       />
     );
@@ -595,6 +602,10 @@ export function CoachMarketplaceScreen({
       <div className={styles.marketplaceLayout}>
         <div className={styles.filterPanel}>
           <h2 className={styles.filterPanelTitle}>Фильтры</h2>
+          <SportSelect managed required={false} placeholder="Все виды спорта" value={sport} onChange={(next) => {
+            setSelectedSport(next);
+            applyFilters({ sport: next });
+          }} />
 
           <div className={styles.filterField}>
             <span className={styles.filterFieldLabel}>Город</span>

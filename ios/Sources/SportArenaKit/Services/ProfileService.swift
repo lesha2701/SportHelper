@@ -10,6 +10,10 @@ public final class ProfileService: Sendable {
         try await client.send(.get, "/api/profile/me")
     }
 
+    public func registrationSports() async throws -> [String] {
+        try await client.send(.get, "/api/sports")
+    }
+
     /// An administrator works as a player or as a coach and may change over (anyone else is told the role is fixed).
     public func switchMode(to mode: String) async throws -> ProfileMe {
         try await client.send(.post, "/api/profile/active-mode", body: ["mode": mode])

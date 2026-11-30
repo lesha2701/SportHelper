@@ -14,10 +14,20 @@ final class CoachesStore {
 
     private(set) var load: Load = .loading
     var filter = CoachFilter()
+    private var sportSelectedManually = false
     private let service: CoachesService
 
     init(client: APIClient) {
         service = CoachesService(client: client)
+    }
+
+    func applyProfileSport(_ sport: String?) {
+        if !sportSelectedManually { filter.sport = sport }
+    }
+
+    func selectSport(_ sport: String?) {
+        sportSelectedManually = true
+        filter.sport = sport
     }
 
     func reload() async {
@@ -45,6 +55,7 @@ final class CoachesStore {
     }
 
     func reset() {
+        sportSelectedManually = false
         load = .loading
         filter = CoachFilter()
     }

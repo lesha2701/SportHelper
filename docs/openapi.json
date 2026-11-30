@@ -3721,6 +3721,109 @@
         }
       }
     },
+    "/api/sports": {
+      "get": {
+        "tags": [
+          "sports"
+        ],
+        "summary": "Enabled Sports",
+        "operationId": "enabled_sports_api_sports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Enabled Sports Api Sports Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/sports": {
+      "get": {
+        "tags": [
+          "sports"
+        ],
+        "summary": "Sports Catalogue",
+        "operationId": "sports_catalogue_api_admin_sports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SportOption"
+                  },
+                  "type": "array",
+                  "title": "Response Sports Catalogue Api Admin Sports Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "sports"
+        ],
+        "summary": "Save Sports",
+        "operationId": "save_sports_api_admin_sports_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SportsSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SportOption"
+                  },
+                  "type": "array",
+                  "title": "Response Save Sports Api Admin Sports Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/admin/match-requests": {
       "get": {
         "tags": [
@@ -30100,6 +30203,42 @@
           "team_id"
         ],
         "title": "SharePlanIn"
+      },
+      "SportOption": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "enabled"
+        ],
+        "title": "SportOption"
+      },
+      "SportsSelection": {
+        "properties": {
+          "enabled": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "SportsSelection"
       },
       "SupportCreatedOut": {
         "properties": {

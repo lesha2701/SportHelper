@@ -67,8 +67,11 @@ function fillRegistration(overrides: Partial<Record<"name" | "email" | "password
   type("Повторите пароль", overrides.confirm ?? overrides.password ?? STRONG);
 }
 
-function fillCoachEvidence() {
-  type("Вид спорта", "Теннис");
+vi.mock("../../api/sports", () => ({ listSports: async () => ["Большой теннис", "ОФП"] }));
+
+async function fillCoachEvidence() {
+  await screen.findByRole("option", { name: "ОФП" });
+  type(/Вид спорта/, "ОФП");
   type(/Квалификация/, "Лицензия тренера");
   type(/Опыт работы/, "Три года работы");
   type("ИНН", "770373336381");
@@ -120,7 +123,7 @@ describe("registration form", () => {
     render(<RegisterPage />);
     chooseRole(/Я тренер/);
     fillRegistration();
-    fillCoachEvidence();
+    await fillCoachEvidence();
     tickAll();
 
     click("Зарегистрироваться");
@@ -139,17 +142,17 @@ describe("registration form", () => {
         { key: "data_dissemination", documents: [{ key: "consent-coach-dissemination", version: "2026-10-20" }] },
       ],
       next: null,
-      coachDetails: { sport: "Теннис", qualification: "Лицензия тренера", experience: "Три года работы", about: "", links: [], inn: "770373336381", self_employed_confirmed: true },
+      coachDetails: { sport: "ОФП", qualification: "Лицензия тренера", experience: "Три года работы", about: "", links: [], inn: "770373336381", self_employed_confirmed: true },
       coachDocuments: [expect.objectContaining({ name: "license.pdf" })],
     });
     expect(screen.getByText("alice@example.com")).toBeTruthy();
   });
 
-  it("requires a coach's self-employment declaration before sending registration", () => {
+  it("requires a coach's self-employment declaration before sending registration", async () => {
     render(<RegisterPage />);
     chooseRole(/Я тренер/);
     fillRegistration();
-    fillCoachEvidence();
+    await fillCoachEvidence();
     tickAll();
     fireEvent.click(screen.getByRole("checkbox", { name: /Подтверждаю, что зарегистрирован/ }));
 
@@ -165,7 +168,7 @@ describe("registration form", () => {
     render(<RegisterPage />);
     chooseRole(/Я тренер/);
     fillRegistration();
-    fillCoachEvidence();
+    await fillCoachEvidence();
     tickAll();
     click("Зарегистрироваться");
     await screen.findByText("Проверьте почту");

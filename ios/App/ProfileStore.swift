@@ -26,6 +26,10 @@ final class ProfileStore {
         return nil
     }
 
+    func registrationSports() async throws -> [String] {
+        try await service.registrationSports()
+    }
+
     /// Forgets everything (sign-out).
     func reset() {
         load = .loading

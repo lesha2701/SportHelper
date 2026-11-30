@@ -6,6 +6,8 @@ import { CoachProfileForm } from "../profile/CoachProfileForm";
 import { PlayerProfileForm } from "../profile/PlayerProfileForm";
 import { SportSelect } from "./SportSelect";
 
+vi.mock("../../api/sports", () => ({ listSports: async () => ["Плавание", "ОФП"] }));
+
 afterEach(cleanup);
 
 describe("the sport picker", () => {
@@ -39,15 +41,18 @@ describe("the sport picker", () => {
 });
 
 describe("the profile forms ask for the sport", () => {
-  it("player form", () => {
+  it("player form uses only sports enabled for registration", async () => {
     render(<PlayerProfileForm initial={null} onSubmit={async () => {}} />);
 
+    await screen.findByRole("option", { name: "ОФП" });
+    expect(screen.queryByRole("option", { name: "Хоккей" })).toBeNull();
     expect((screen.getByRole("combobox", { name: /Вид спорта/ }) as HTMLSelectElement).value).toBe("");
   });
 
   it("coach form sends the chosen sport", async () => {
     const onSubmit = vi.fn(async () => {});
     render(<CoachProfileForm initial={null} onSubmit={onSubmit} />);
+    await screen.findByRole("option", { name: "Плавание" });
 
     fireEvent.change(screen.getByLabelText(/Имя/), { target: { value: "Анна" } });
     fireEvent.change(screen.getByRole("combobox", { name: /Вид спорта/ }), { target: { value: "Плавание" } });

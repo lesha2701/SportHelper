@@ -8,6 +8,7 @@ import { Icon } from "../shared/Icon";
 import { MultiFilePicker } from "../shared/FilePicker";
 import { AuthLayout } from "./AuthLayout";
 import { CheckEmailScreen } from "./CheckEmailScreen";
+import { SportSelect } from "../shared/SportSelect";
 import { Checkbox, Notice, PASSWORD_MIN_LENGTH, PasswordField, RequiredMark, SubmitButton, TextField } from "./fields";
 import { looksLikeEmail, toFormError } from "./authForm";
 import { ConsentChecks, type ConsentState } from "./ConsentChecks";
@@ -268,7 +269,7 @@ export function RegisterPage() {
           <section className={`${styles.stack} ${styles.coachEvidence}`} aria-label="Анкета тренера">
             <h2>Проверка тренера</h2>
             <p>Расскажите о квалификации и приложите документ. После подтверждения почты заявка поступит администраторам.</p>
-            <TextField label="Вид спорта" required value={coachDetails.sport} onChange={(e) => setCoachDetails({ ...coachDetails, sport: e.target.value })} disabled={submitting} />
+            <SportSelect managed value={coachDetails.sport} onChange={(sport) => setCoachDetails({ ...coachDetails, sport })} disabled={submitting} />
             <label><span className={styles.label}>Квалификация<RequiredMark /></span><textarea required maxLength={1000} value={coachDetails.qualification} onChange={(e) => setCoachDetails({ ...coachDetails, qualification: e.target.value })} disabled={submitting} /></label>
             <label><span className={styles.label}>Опыт работы<RequiredMark /></span><textarea required maxLength={2000} value={coachDetails.experience} onChange={(e) => setCoachDetails({ ...coachDetails, experience: e.target.value })} disabled={submitting} /></label>
             <label><span className={styles.label}>О себе</span><textarea maxLength={2000} value={coachDetails.about} onChange={(e) => setCoachDetails({ ...coachDetails, about: e.target.value })} disabled={submitting} /></label>

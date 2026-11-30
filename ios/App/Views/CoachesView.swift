@@ -6,6 +6,7 @@ struct CoachesView: View {
     @Environment(AuthStore.self) private var auth
     @Bindable var store: CoachesStore
     @State private var query = ""
+    @State private var sports = CommonSports.all
     @State private var mode = Mode.catalogue
     /// Shown inside another navigation stack (a coach reaches the catalogue from the profile) instead of being a tab of its own.
     var embedded = false
@@ -43,6 +44,19 @@ struct CoachesView: View {
             .searchable(text: $query, prompt: "Имя тренера или объявление")
             .toolbar { ToolbarItem(placement: .topBarTrailing) { filterMenu } }
             .task(id: store.filter) { await store.reload() }
+            .task {
+                if auth.profile.profile == nil { await auth.profile.refresh() }
+                if let enabled = try? await auth.profile.registrationSports() { sports = enabled }
+            }
+            .onChange(of: profileSport, initial: true) { _, sport in
+                store.applyProfileSport(sport)
+            }
+    }
+
+    private var profileSport: String? {
+        let profile = auth.profile.profile
+        let coachMode = profile?.activeMode.map { $0 == "coach" } ?? (auth.user?.isCoach == true)
+        return coachMode ? profile?.coach?.sport : profile?.player?.sport
     }
 
     @ViewBuilder private var content: some View {
@@ -89,15 +103,20 @@ struct CoachesView: View {
 
     private var filterMenu: some View {
         Menu {
-            Picker("Вид спорта", selection: $store.filter.sport) {
+            Picker("Вид спорта", selection: Binding(get: { store.filter.sport }, set: { store.selectSport($0) })) {
                 Text("Любой спорт").tag(String?.none)
-                ForEach(CommonSports.all, id: \.self) { Text($0).tag(String?.some($0)) }
+                ForEach(sports + (store.filter.sport.map { sports.contains($0) ? [] : [$0] } ?? []), id: \.self) {
+                    Text($0).tag(String?.some($0))
+                }
             }
             Picker("Формат", selection: $store.filter.format) {
                 Text("Любой формат").tag(BookingFormat?.none)
                 ForEach(BookingFormat.allCases) { Text($0.title).tag(BookingFormat?.some($0)) }
             }
-            if !store.filter.isEmpty { Button("Сбросить фильтры", role: .destructive) { store.filter = CoachFilter() } }
+            if !store.filter.isEmpty { Button("Сбросить фильтры", role: .destructive) {
+                store.filter = CoachFilter()
+                store.selectSport(nil)
+            } }
         } label: {
             Image(systemName: store.filter.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
         }

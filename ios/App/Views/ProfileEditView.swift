@@ -10,6 +10,8 @@ struct ProfileEditView: View {
 
     @State private var fullName: String
     @State private var sport: String
+    @State private var sports: [String] = []
+    @State private var sportsFailed = false
     @State private var level: String
     @State private var age: String
     @State private var height: String
@@ -55,6 +57,9 @@ struct ProfileEditView: View {
                         if sport.isEmpty { Text("Выберите").tag("") }
                         ForEach(sportOptions, id: \.self) { Text($0).tag($0) }
                     }
+                    if sportsFailed {
+                        Button("Повторить загрузку видов спорта") { Task { await loadSports() } }
+                    }
                 }
                 if user.isCoach { coachFields } else { playerFields }
             }
@@ -72,13 +77,23 @@ struct ProfileEditView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .task { await loadSports() }
             .interactiveDismissDisabled(isSaving)
         }
     }
 
     /// The common sports, plus the person's own value when an older record holds one that is not on the list.
     private var sportOptions: [String] {
-        CommonSports.all + (sport.isEmpty || CommonSports.all.contains(sport) ? [] : [sport])
+        sports + (sport.isEmpty || sports.contains(sport) ? [] : [sport])
+    }
+
+    private func loadSports() async {
+        do {
+            sports = try await store.registrationSports()
+            sportsFailed = false
+        } catch {
+            sportsFailed = true
+        }
     }
 
     private var playerFields: some View {

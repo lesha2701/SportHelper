@@ -17,6 +17,7 @@ from app.api.routes import (
     admin_finance,
     admin_media,
     admin_support,
+    sports,
     admin_blog,
     admin_match_requests,
     ai,
@@ -235,6 +236,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_content.router)
     app.include_router(admin_complaints.router)
     app.include_router(admin_support.router)
+    app.include_router(sports.router)
     app.include_router(admin_match_requests.router)
     app.include_router(admin_blog.router)
     app.include_router(admin_finance.router)

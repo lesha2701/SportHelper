@@ -60,7 +60,7 @@ export function CoachProfileForm({ initial, onSubmit, onCancel }: CoachProfileFo
             maxLength={100}
           />
         </label>
-        <SportSelect value={sport} onChange={setSport} />
+        <SportSelect managed value={sport} onChange={setSport} />
         </div>
 
         <div className={styles.fieldGrid}>

@@ -70,7 +70,7 @@ export function PlayerProfileForm({ initial, onSubmit, onCancel }: PlayerProfile
             maxLength={100}
           />
         </label>
-        <SportSelect value={sport} onChange={setSport} />
+        <SportSelect managed value={sport} onChange={setSport} />
         </div>
 
         <span className={styles.fieldSectionLabel}>Физические данные</span>
