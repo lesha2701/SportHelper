@@ -602,10 +602,12 @@ export function CoachMarketplaceScreen({
       <div className={styles.marketplaceLayout}>
         <div className={styles.filterPanel}>
           <h2 className={styles.filterPanelTitle}>Фильтры</h2>
-          <SportSelect managed required={false} placeholder="Все виды спорта" value={sport} onChange={(next) => {
-            setSelectedSport(next);
-            applyFilters({ sport: next });
-          }} />
+          <div className={styles.sportFilter}>
+            <SportSelect managed required={false} placeholder="Все виды спорта" value={sport} onChange={(next) => {
+              setSelectedSport(next);
+              applyFilters({ sport: next });
+            }} />
+          </div>
 
           <div className={styles.filterField}>
             <span className={styles.filterFieldLabel}>Город</span>
@@ -683,24 +685,26 @@ export function CoachMarketplaceScreen({
             </div>
           </div>
 
-          <div className={styles.onlineToggleRow}>
-            <span className={styles.onlineToggleLabel}>Онлайн-занятия</span>
-            <button
-              type="button"
-              className={onlineOnly ? `${styles.switch} ${styles.switchOn}` : styles.switch}
-              onClick={() => {
-                const next = !onlineOnly;
-                setOnlineOnly(next);
-                applyFilters({ onlineOnly: next });
-              }}
-            >
-              <span className={styles.switchKnob} />
+          <div className={styles.filterActions}>
+            <div className={styles.onlineToggleRow}>
+              <span className={styles.onlineToggleLabel}>Онлайн-занятия</span>
+              <button
+                type="button"
+                className={onlineOnly ? `${styles.switch} ${styles.switchOn}` : styles.switch}
+                onClick={() => {
+                  const next = !onlineOnly;
+                  setOnlineOnly(next);
+                  applyFilters({ onlineOnly: next });
+                }}
+              >
+                <span className={styles.switchKnob} />
+              </button>
+            </div>
+
+            <button type="button" className={styles.resetFiltersLink} onClick={resetFilters}>
+              Сбросить фильтры
             </button>
           </div>
-
-          <button type="button" className={styles.resetFiltersLink} onClick={resetFilters}>
-            Сбросить фильтры
-          </button>
         </div>
 
         <div className={styles.resultsColumn}>
