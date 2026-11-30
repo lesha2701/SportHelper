@@ -66,12 +66,16 @@ async def callback(
         event = json.loads(raw)
     except (ValueError, UnicodeDecodeError):
         raise APIError("Invalid callback", code="bad_callback", status_code=400) from None
-    if (not isinstance(event, dict) or event.get("group_id") != settings.vk_group_id
-            or not isinstance(event.get("secret"), str)
-            or not hmac.compare_digest(event["secret"], settings.vk_callback_secret)):
+    if not isinstance(event, dict) or event.get("group_id") != settings.vk_group_id:
         raise APIError("Invalid callback", code="bad_callback", status_code=403)
+    # VK's initial Callback API handshake has only type + group_id. The
+    # confirmation string proves this endpoint belongs to the community; the
+    # configured secret protects every event received after confirmation.
     if event.get("type") == "confirmation":
         return PlainTextResponse(settings.vk_confirmation_code)
+    if (not isinstance(event.get("secret"), str)
+            or not hmac.compare_digest(event["secret"], settings.vk_callback_secret)):
+        raise APIError("Invalid callback", code="bad_callback", status_code=403)
     if event.get("type") != "message_new":
         return PlainTextResponse("ok")
     obj = event.get("object")

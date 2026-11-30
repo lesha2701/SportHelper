@@ -60,10 +60,10 @@ async def test_callback_checks_secret_and_links_only_private_sender(monkeypatch)
     monkeypatch.setattr(vk_routes.tokens_repo, "consume", consume)
     monkeypatch.setattr(vk_routes.users_repo, "get_by_id", user)
     base = {"group_id": 123, "secret": "secret-123"}
-    response = await vk_routes.callback(request({**base, "type": "confirmation"}), Conn(), settings)
+    response = await vk_routes.callback(request({"group_id": 123, "type": "confirmation"}), Conn(), settings)
     assert response.body == b"confirm-123"
     with pytest.raises(Exception) as error:
-        await vk_routes.callback(request({**base, "secret": "wrong", "type": "confirmation"}), Conn(), settings)
+        await vk_routes.callback(request({"group_id": 999, "type": "confirmation"}), Conn(), settings)
     assert error.value.status_code == 403
     with pytest.raises(Exception) as too_large:
         await vk_routes.callback(request({**base, "type": "message_new", "padding": "x" * 33000}), Conn(), settings)
