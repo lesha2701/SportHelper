@@ -1,0 +1,30 @@
+name: Urgent deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      acknowledge_bypassing_ci:
+        description: "Type DEPLOY to confirm that this deploy bypasses pending CI checks"
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    if: inputs.acknowledge_bypassing_ci == 'DEPLOY'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy current main over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          command_timeout: 30m
+          script: |
+            set -e
+            cd ${{ secrets.DEPLOY_PATH }}
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose build
+            docker compose up -d
+            docker image prune -f
