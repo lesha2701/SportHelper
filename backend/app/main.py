@@ -56,6 +56,7 @@ from app.api.routes import (
     tasks,
     teams,
     trainings,
+    vk,
 )
 from app.bot.bot import create_bot
 from app.config import Settings, get_settings, production_problems
@@ -82,11 +83,10 @@ async def _start_background_task(pool: asyncpg.Pool, settings: Settings) -> asyn
     in-memory pool used by the test client.
 
     The loop always runs (it also expires sessions and processes account
-    deletions); the Telegram bot is optional and only delivers notifications
-    to users who linked Telegram."""
+    deletions); Telegram and VK are optional notification channels."""
     bot = create_bot(settings) if settings.telegram_active else None
     if bot is None:
-        logger.info("Telegram is off (TELEGRAM_ENABLED / TELEGRAM_BOT_TOKEN) — notifications are shown in the app only")
+        logger.info("Telegram is off (TELEGRAM_ENABLED / TELEGRAM_BOT_TOKEN); the website bell remains available")
     return asyncio.create_task(run_background_loop(pool, bot, settings))
 
 
@@ -228,6 +228,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=exc.status_code, content={"error": error}, headers=headers)
 
     app.include_router(auth.router)
+    app.include_router(vk.router)
     app.include_router(coach_applications.router)
     app.include_router(coach_applications.admin_router)
     app.include_router(admin.router)

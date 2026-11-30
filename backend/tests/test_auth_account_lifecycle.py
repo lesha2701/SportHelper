@@ -38,6 +38,7 @@ def test_account_is_anonymised_only_after_the_grace_period(client) -> None:
     info = sign_in(client)
     client.post("/api/auth/account/delete", headers=csrf_headers(info["csrf"]), json={"password": PASSWORD})
     user = client.auth_store.find_by_email("alice@example.com")
+    user["vk_id"] = 123456
     settings = get_settings()
 
     asyncio.run(background.process_account_deletions(None, settings))
@@ -47,7 +48,7 @@ def test_account_is_anonymised_only_after_the_grace_period(client) -> None:
     asyncio.run(background.process_account_deletions(None, settings))
 
     assert user["deleted_at"] is not None
-    assert user["email"] is None and user["password_hash"] is None and user["telegram_id"] is None
+    assert user["email"] is None and user["password_hash"] is None and user["telegram_id"] is None and user["vk_id"] is None
     assert user["first_name"] == "Удалённый пользователь"
     # The row (and its id) survive so bookings, reviews and financial records stay intact.
     assert user["id"] in client.auth_store.users

@@ -12,7 +12,7 @@ from uuid import UUID
 import asyncpg
 
 _SELECT_FIELDS = (
-    "id, telegram_id, username, first_name, last_name, photo_url, "
+    "id, telegram_id, vk_id, username, first_name, last_name, photo_url, "
     "(SELECT hf.id FROM files hf WHERE hf.id = users.avatar_file_id AND hf.hidden_at IS NULL) AS avatar_file_id, "
     "language_code, (is_banned AND (banned_until IS NULL OR banned_until > now())) AS is_banned, banned_at, active_mode, last_login_at, created_at, updated_at, "
     "completed_onboarding_version, email, email_verified_at, preferred_role, "
@@ -214,7 +214,7 @@ async def anonymize(conn: asyncpg.Connection, user_id: UUID) -> None:
             """
             UPDATE users SET
                 email = NULL, email_verified_at = NULL, password_hash = NULL,
-                telegram_id = NULL, username = NULL, photo_url = NULL, avatar_file_id = NULL,
+                telegram_id = NULL, vk_id = NULL, username = NULL, photo_url = NULL, avatar_file_id = NULL,
                 first_name = 'Удалённый пользователь', last_name = NULL, language_code = NULL,
                 active_mode = NULL, deleted_at = now()
             WHERE id = $1

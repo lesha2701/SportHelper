@@ -1243,6 +1243,80 @@
         ]
       }
     },
+    "/api/auth/vk/link": {
+      "post": {
+        "tags": [
+          "vk"
+        ],
+        "summary": "Start Link",
+        "operationId": "start_link_api_auth_vk_link_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VKLinkOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/vk/unlink": {
+      "post": {
+        "tags": [
+          "vk"
+        ],
+        "summary": "Unlink",
+        "operationId": "unlink_api_auth_vk_unlink_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Unlink Api Auth Vk Unlink Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/webhooks/vk": {
+      "post": {
+        "tags": [
+          "vk"
+        ],
+        "summary": "Callback",
+        "operationId": "callback_api_webhooks_vk_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/coach-applications/mine": {
       "get": {
         "tags": [
@@ -19439,6 +19513,11 @@
             "title": "Telegram Linked",
             "default": false
           },
+          "vk_linked": {
+            "type": "boolean",
+            "title": "Vk Linked",
+            "default": false
+          },
           "has_password": {
             "type": "boolean",
             "title": "Has Password",
@@ -26635,6 +26714,11 @@
             "title": "Telegram Linked",
             "default": false
           },
+          "vk_linked": {
+            "type": "boolean",
+            "title": "Vk Linked",
+            "default": false
+          },
           "has_password": {
             "type": "boolean",
             "title": "Has Password",
@@ -33725,6 +33809,11 @@
             "title": "Telegram Linked",
             "default": false
           },
+          "vk_linked": {
+            "type": "boolean",
+            "title": "Vk Linked",
+            "default": false
+          },
           "has_password": {
             "type": "boolean",
             "title": "Has Password",
@@ -33765,6 +33854,29 @@
           "created_at"
         ],
         "title": "UserOut"
+      },
+      "VKLinkOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "group_url": {
+            "type": "string",
+            "title": "Group Url"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "group_url",
+          "expires_in"
+        ],
+        "title": "VKLinkOut"
       },
       "ValidationError": {
         "properties": {

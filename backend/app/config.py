@@ -46,6 +46,14 @@ class Settings(BaseSettings):
     # Leave empty when the server can reach Telegram directly.
     telegram_proxy_url: str = Field(default="", alias="TELEGRAM_PROXY_URL")
 
+    # VK community messages. Disabled until the community and Callback API are configured.
+    vk_enabled: bool = Field(default=False, alias="VK_ENABLED")
+    vk_group_id: int = Field(default=0, alias="VK_GROUP_ID")
+    vk_group_url: str = Field(default="", alias="VK_GROUP_URL")
+    vk_group_token: str = Field(default="", alias="VK_GROUP_TOKEN")
+    vk_callback_secret: str = Field(default="", alias="VK_CALLBACK_SECRET")
+    vk_confirmation_code: str = Field(default="", alias="VK_CONFIRMATION_CODE")
+
     database_url: str = Field(
         default="postgresql://teamflow:teamflow@localhost:5432/teamflow_sandbox",
         alias="DATABASE_URL",
@@ -410,6 +418,11 @@ class Settings(BaseSettings):
     def telegram_active(self) -> bool:
         """The integration is on AND configured; otherwise notifications live in the app's bell only."""
         return self.telegram_enabled and bool(self.telegram_bot_token)
+
+    @property
+    def vk_active(self) -> bool:
+        return all((self.vk_enabled, self.vk_group_id > 0, self.vk_group_url,
+                    self.vk_group_token, self.vk_callback_secret, self.vk_confirmation_code))
 
 
 _EMAIL_SHAPE = re.compile(r"^[^@\s*?%,;]+@[^@\s*?%,;]+\.[^@\s*?%,;]+$")

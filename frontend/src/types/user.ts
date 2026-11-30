@@ -17,6 +17,7 @@ export interface User {
   lastLoginAt: string | null;
   /** Telegram is an optional notification channel, not a way to sign in. */
   telegramLinked: boolean;
+  vkLinked: boolean;
   isAdmin: boolean;
   /** Set while an account deletion is scheduled (and can still be cancelled). */
   deletionRequestedAt: string | null;
@@ -41,6 +42,7 @@ export interface UserDto {
   created_at: string;
   last_login_at: string | null;
   telegram_linked: boolean;
+  vk_linked?: boolean;
   is_admin: boolean;
   deletion_requested_at: string | null;
   completed_onboarding_version: number;
@@ -63,6 +65,7 @@ export function mapUserDto(dto: UserDto): User {
     createdAt: dto.created_at,
     lastLoginAt: dto.last_login_at,
     telegramLinked: dto.telegram_linked ?? false,
+    vkLinked: dto.vk_linked ?? false,
     isAdmin: dto.is_admin ?? false,
     deletionRequestedAt: dto.deletion_requested_at ?? null,
     completedOnboardingVersion: dto.completed_onboarding_version ?? 0,

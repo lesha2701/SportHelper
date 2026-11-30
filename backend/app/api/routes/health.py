@@ -25,6 +25,7 @@ async def features(settings: Settings = Depends(get_settings_dep)) -> dict:
     options while TELEGRAM_ENABLED is off). Public: it holds no user data."""
     return {
         "telegram": settings.telegram_active and bool(settings.telegram_bot_username),
+        "vk": settings.vk_active,
         "payments": settings.payments_enabled,
         "trainer_balance": settings.trainer_balance_enabled,
         "trainer_withdrawals": settings.trainer_balance_enabled and settings.trainer_withdrawals_enabled,

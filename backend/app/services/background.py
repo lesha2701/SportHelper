@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import html
 import logging
+import httpx
 from datetime import datetime, timedelta, timezone
 
 import asyncpg
@@ -30,6 +31,7 @@ from app.repositories import auth_tokens as auth_tokens_repo
 from app.repositories import bookings as bookings_repo
 from app.repositories import files as files_repo
 from app.repositories import notifications as notifications_repo
+from app.repositories import vk_notifications as vk_repo
 from app.repositories import rate_limits as rate_limits_repo
 from app.repositories import sessions as sessions_repo
 from app.repositories import tasks as tasks_repo
@@ -42,6 +44,7 @@ from app.services import reconcile as reconcile_service
 from app.services import notifications as notifications_service
 from app.services import push as push_service
 from app.services import nudges as nudges_service
+from app.services.vk import VKDeliveryError, send_message as send_vk_message
 
 logger = logging.getLogger("teamflow.background")
 
@@ -79,6 +82,8 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
         if notification["attempts"] == 0:
             await _email_copy(user, notification, settings)
             await push_service.push_notification(conn, notification, settings)
+            if settings.vk_active and user.get("vk_id") is not None:
+                await vk_repo.enqueue(conn, notification["id"])
 
         # Telegram is an optional extra channel. A user who never linked it
         # (or a server without a bot) still sees every notification in the
@@ -117,6 +122,36 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
                 await notifications_repo.mark_retry(conn, notification["id"], next_attempt_at, error)
         else:
             await notifications_repo.mark_sent(conn, notification["id"])
+
+
+async def send_due_vk_notifications(conn: asyncpg.Connection, settings: Settings) -> None:
+    if not settings.vk_active:
+        return
+    for delivery in await vk_repo.list_due(conn):
+        notification_id = delivery["notification_id"]
+        if (delivery["vk_id"] is None or delivery["deleted_at"] is not None or delivery["is_banned"]
+                or not await notifications_repo.is_enabled(conn, delivery["user_id"], delivery["category"])):
+            await vk_repo.mark_final(conn, notification_id, "cancelled")
+            continue
+        message = f'{delivery["title"]}\n{delivery["body"]}'
+        if settings.app_base_url:
+            message += "\n" + build_site_url(settings.app_base_url, {
+                "open": delivery["category"], "id": str(delivery["entity_id"])
+            })
+        try:
+            await send_vk_message(settings, delivery["vk_id"], message, str(notification_id))
+        except (VKDeliveryError, httpx.HTTPError, OSError, asyncio.TimeoutError, ValueError) as exc:
+            error = f"VK_{exc.code}" if isinstance(exc, VKDeliveryError) and exc.code is not None else type(exc).__name__
+            if isinstance(exc, VKDeliveryError) and exc.code in {7, 15, 901, 914}:
+                await vk_repo.mark_final(conn, notification_id, "failed", error)
+            elif delivery["attempts"] + 1 >= settings.notification_max_attempts:
+                await vk_repo.mark_final(conn, notification_id, "failed", error)
+            else:
+                next_at = datetime.now(timezone.utc) + timedelta(seconds=settings.notification_retry_delay_seconds)
+                await vk_repo.mark_retry(conn, notification_id, next_at, error)
+            logger.warning("VK delivery failed for notification %s (%s)", notification_id, error)
+        else:
+            await vk_repo.mark_sent(conn, notification_id)
 
 
 async def sweep_overdue_tasks(conn: asyncpg.Connection) -> None:
@@ -244,6 +279,7 @@ async def run_tick(pool: asyncpg.Pool, bot: Bot | None, settings: Settings) -> N
         await schedule_training_nudges(conn, settings)
         await reconcile_service.run_finance_tick(conn, settings)
         await send_due_notifications(conn, bot, settings)
+        await send_due_vk_notifications(conn, settings)
         await purge_soft_deleted_files(conn, settings)
         await run_account_maintenance(conn, settings)
 
