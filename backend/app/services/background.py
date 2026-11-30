@@ -133,13 +133,29 @@ async def send_due_vk_notifications(conn: asyncpg.Connection, settings: Settings
                 or not await notifications_repo.is_enabled(conn, delivery["user_id"], delivery["category"])):
             await vk_repo.mark_final(conn, notification_id, "cancelled")
             continue
-        message = f'{delivery["title"]}\n{delivery["body"]}'
+        message = f'{delivery["title"]}\n\n{delivery["body"]}'
+        keyboard = None
         if settings.app_base_url:
-            message += "\n" + build_site_url(settings.app_base_url, {
+            url = build_site_url(settings.app_base_url, {
                 "open": delivery["category"], "id": str(delivery["entity_id"])
             })
+            labels = {
+                "booking_requested": "Открыть заявку",
+                "booking_decided": "Открыть запись",
+                "training_reminder": "Открыть тренировку",
+            }
+            keyboard = {
+                "inline": True,
+                "buttons": [[{
+                    "action": {
+                        "type": "open_link",
+                        "label": labels.get(delivery["category"], "Открыть в SportArena"),
+                        "link": url,
+                    }
+                }]],
+            }
         try:
-            await send_vk_message(settings, delivery["vk_id"], message, str(notification_id))
+            await send_vk_message(settings, delivery["vk_id"], message, str(notification_id), keyboard=keyboard)
         except (VKDeliveryError, httpx.HTTPError, OSError, asyncio.TimeoutError, ValueError) as exc:
             error = f"VK_{exc.code}" if isinstance(exc, VKDeliveryError) and exc.code is not None else type(exc).__name__
             if isinstance(exc, VKDeliveryError) and exc.code in {7, 15, 901, 914}:
