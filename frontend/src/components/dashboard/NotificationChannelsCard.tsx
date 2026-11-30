@@ -70,13 +70,22 @@ export function NotificationChannelsCard() {
             </button>
           ) : (
             <div className={styles.notificationLinkSteps}>
-              <span>Отправьте код сообществу:</span>
-              <code>{link.code}</code>
-              <button type="button" className={styles.notificationTextButton} onClick={() => void copyCode()}>Скопировать</button>
-              <a className={styles.quickAction} href={link.groupUrl} target="_blank" rel="noopener noreferrer">
-                Открыть сообщество
-              </a>
-              <button type="button" className={styles.notificationTextButton} onClick={() => void auth.refreshUser()}>Я отправил код</button>
+              <div className={styles.notificationLinkInstruction}>
+                <strong>Осталось подключить ВКонтакте</strong>
+                <span>Скопируйте код, откройте личные сообщения сообщества, нажмите «Написать сообщение» и отправьте его. Затем вернитесь сюда.</span>
+                <code>{link.code}</code>
+              </div>
+              <div className={styles.notificationStepActions} aria-label="Шаги подключения ВКонтакте">
+                <button type="button" className={styles.notificationStepButton} onClick={() => void copyCode()}>
+                  <span>1</span> Скопировать код
+                </button>
+                <a className={styles.notificationStepButton} href={link.groupUrl} target="_blank" rel="noopener noreferrer">
+                  <span>2</span> Открыть сообщество
+                </a>
+                <button type="button" className={styles.notificationStepButton} onClick={() => void auth.refreshUser()}>
+                  <span>3</span> Я отправил код
+                </button>
+              </div>
             </div>
           )}
         </div>
