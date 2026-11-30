@@ -15,6 +15,7 @@ import aiStyles from "../stats/stats.module.css";
 import { WeekOverview } from "./WeekOverview";
 import { DashboardStatsCard } from "./DashboardStatsCard";
 import { DashboardActionCard } from "./DashboardActionCard";
+import { NotificationChannelsCard } from "./NotificationChannelsCard";
 import { TEAM_FEATURES_VISIBLE, isVisibleCalendarEvent } from "../../featureVisibility";
 
 function toIso(d: Date): string {
@@ -196,6 +197,8 @@ export function PlayerDashboard({
         <div className={`${styles.card} ${styles.span8}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
+
+        <NotificationChannelsCard />
 
         <div className={styles.span12}><FeaturedPost /></div>
         <DashboardStatsCard onOpen={onOpenMyStats} items={[
