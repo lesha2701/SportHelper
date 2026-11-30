@@ -167,6 +167,10 @@
   gap: 8px;
 }
 
+.sportFilter > * {
+  width: 100%;
+}
+
 .filterFieldLabel {
   font-size: 13px;
   font-weight: 500;
@@ -235,7 +239,6 @@
 .onlineToggleRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
 }
 
@@ -246,8 +249,6 @@
 }
 
 .resetFiltersLink {
-  margin-top: auto;
-  align-self: flex-start;
   font-size: 13px;
   font-weight: 600;
   color: var(--color-link);
@@ -258,6 +259,18 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height);
+}
+
+.filterActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.filterActions .resetFiltersLink {
+  margin-left: auto;
 }
 
 .resultsHeader {
@@ -1352,10 +1365,9 @@
   }
 }
 
-/* On a wide screen the filters sit in one row above the listings instead of a column beside them.
-   Every field is a label line of a fixed height over a 48px control, and everything is aligned to the TOP, so the labels share one
-   line and the controls share another. The price slider is taken out of the flow (it hangs under the inputs in the panel's bottom
-   padding), otherwise it would make the price field taller than its neighbours and leave a gap under all of them. */
+/* On a wide screen the fields form a deliberate grid. The actions have their
+   own row, so the online switch and reset never end up stranded at opposite
+   edges of different lines. The price slider hangs below its inputs. */
 @media (min-width: 900px) {
   .marketplaceLayout {
     gap: 20px;
@@ -1365,11 +1377,12 @@
     --filter-label-height: 18px;
     --filter-label-gap: 8px;
     --filter-slider-room: 36px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--filter-slider-room) 24px;
-    padding: 20px var(--card-padding) var(--filter-slider-room);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 24px;
+    row-gap: var(--filter-slider-room);
+    padding: 20px var(--card-padding);
   }
 
   .filterPanelTitle {
@@ -1381,15 +1394,14 @@
     white-space: nowrap;
   }
 
+  .filterPanel > .sportFilter,
   .filterPanel > .filterField {
-    flex: 1 1 160px;
     min-width: 0;
     gap: var(--filter-label-gap);
   }
 
   .filterPanel > .filterFieldPrice {
     position: relative;
-    flex-basis: 260px;
   }
 
   .filterPanel > .filterFieldPrice .priceSlider {
@@ -1400,7 +1412,6 @@
   }
 
   .filterPanel > .filterFieldRating {
-    flex: 0 0 auto;
   }
 
   .filterFieldLabel {
@@ -1418,24 +1429,20 @@
     padding: 0;
   }
 
-  /* below ~1160px the toggle and the reset link wrap onto a second row of their own, level with each other */
-  .filterPanel > .onlineToggleRow {
-    flex: 0 0 auto;
-    gap: 14px;
-    height: var(--field-height);
-  }
-
-  .filterPanel > .resetFiltersLink {
-    margin-left: auto;
-    align-self: flex-start;
-    height: var(--field-height);
+  .filterPanel > .filterActions {
+    grid-column: 1 / -1;
+    min-height: var(--field-height);
+    padding-top: 2px;
+    border-top: 1px solid var(--color-border);
   }
 }
 
-/* wide enough for everything in one row: the label-less toggle and reset link drop by the label line to sit level with the controls */
-@media (min-width: 1160px) {
-  .filterPanel > .onlineToggleRow,
-  .filterPanel > .resetFiltersLink {
-    margin-top: calc(var(--filter-label-height) + var(--filter-label-gap));
+@media (min-width: 1120px) {
+  .filterPanel {
+    grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr) minmax(245px, 1.35fr) auto;
+  }
+
+  .filterPanel > .filterFieldRating {
+    width: max-content;
   }
 }
