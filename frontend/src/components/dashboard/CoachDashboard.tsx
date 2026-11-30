@@ -20,6 +20,7 @@ import styles from "./dashboard.module.css";
 import { WeekOverview } from "./WeekOverview";
 import { DashboardStatsCard } from "./DashboardStatsCard";
 import { DashboardActionCard } from "./DashboardActionCard";
+import { NotificationChannelsCard } from "./NotificationChannelsCard";
 import { count } from "../../lib/plural";
 import { TEAM_FEATURES_VISIBLE, isVisibleCalendarEvent } from "../../featureVisibility";
 
@@ -222,6 +223,8 @@ export function CoachDashboard({
         <div className={`${styles.card} ${styles.span8}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
+
+        <NotificationChannelsCard />
 
         <div className={styles.span12}><FeaturedPost /></div>
         {statsState.status === "ready" && <DashboardStatsCard items={[
@@ -449,6 +452,8 @@ function CoachWithoutTeam({ token, events, onOpenEvent, showListingPrompt, onCre
         <div className={`${styles.card} ${styles.span12}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
+
+        <NotificationChannelsCard />
 
         <div className={styles.span12}><FeaturedPost /></div>
         <DashboardStatsCard items={[
