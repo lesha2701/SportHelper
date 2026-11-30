@@ -104,6 +104,44 @@ async def test_vk_send_uses_stable_random_id_and_keeps_token_out_of_url(monkeypa
 
 
 @pytest.mark.asyncio
+async def test_vk_deep_link_is_a_named_button_not_a_raw_url(monkeypatch) -> None:
+    notification_id = uuid4()
+    entity_id = uuid4()
+    delivery = {
+        "notification_id": notification_id, "attempts": 0, "user_id": uuid4(),
+        "category": "booking_requested", "title": "Новая заявка", "body": "Алексей хочет потренироваться",
+        "entity_id": entity_id, "vk_id": 42, "deleted_at": None, "is_banned": False,
+    }
+    sent: list[dict] = []
+
+    async def due(conn):
+        return [delivery]
+
+    async def enabled(conn, uid, category):
+        return True
+
+    async def send(settings, vk_id, text, delivery_key, *, keyboard=None):
+        sent.append({"text": text, "keyboard": keyboard})
+
+    async def marked(*args):
+        pass
+
+    monkeypatch.setattr(background.vk_repo, "list_due", due)
+    monkeypatch.setattr(background.notifications_repo, "is_enabled", enabled)
+    monkeypatch.setattr(background, "send_vk_message", send)
+    monkeypatch.setattr(background.vk_repo, "mark_sent", marked)
+    settings = configured().model_copy(update={"app_base_url": "https://sportarenaglobal.ru"})
+
+    await background.send_due_vk_notifications(None, settings)
+
+    assert "https://" not in sent[0]["text"]
+    action = sent[0]["keyboard"]["buttons"][0][0]["action"]
+    assert action["type"] == "open_link"
+    assert action["label"] == "Открыть заявку"
+    assert action["link"] == f"https://sportarenaglobal.ru/?open=booking_requested&id={entity_id}"
+
+
+@pytest.mark.asyncio
 async def test_vk_retry_does_not_repeat_telegram_or_bell(monkeypatch) -> None:
     notification_id = uuid4()
     user_id = uuid4()
