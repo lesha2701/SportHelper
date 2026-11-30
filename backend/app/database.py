@@ -48,12 +48,19 @@ def _discover_patches() -> list[tuple[int, Path]]:
     if not patches_dir.exists():
         return []
     patches: list[tuple[int, Path]] = []
+    seen: dict[int, Path] = {}
     for path in patches_dir.glob("*.sql"):
         match = _PATCH_NAME_RE.match(path.name)
         if not match:
             logger.warning("Skipping patch with unexpected filename: %s", path.name)
             continue
-        patches.append((int(match.group(1)), path))
+        version = int(match.group(1))
+        if version in seen:
+            raise RuntimeError(
+                f"Duplicate migration version {version}: {seen[version].name} and {path.name}"
+            )
+        seen[version] = path
+        patches.append((version, path))
     patches.sort(key=lambda item: item[0])
     return patches
 
