@@ -13,12 +13,13 @@ a `files` row is only ever inserted after a successful upload, so no
 from __future__ import annotations
 
 import asyncio
+import html
 import logging
 from datetime import datetime, timedelta, timezone
 
 import asyncpg
 from aiogram import Bot
-from aiogram.exceptions import TelegramAPIError
+from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramForbiddenError
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from app.bot.deeplink import build_site_url
@@ -73,10 +74,10 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
             await notifications_repo.mark_cancelled(conn, notification["id"])
             continue
 
-        await _email_copy(user, notification, settings)
-        # A push to the phones the person is signed in on: best effort and independent of Telegram below.
-        # Only on the first attempt: a Telegram retry must not ring the phone again.
+        # Courtesy copies belong to the event, not to each Telegram delivery attempt.
+        # A retry must never send the same e-mail or phone push again.
         if notification["attempts"] == 0:
+            await _email_copy(user, notification, settings)
             await push_service.push_notification(conn, notification, settings)
 
         # Telegram is an optional extra channel. A user who never linked it
@@ -87,7 +88,7 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
             await notifications_repo.mark_sent(conn, notification["id"])
             continue
 
-        text = f"<b>{notification['title']}</b>\n{notification['body']}"
+        text = f"<b>{html.escape(notification['title'])}</b>\n{html.escape(notification['body'])}"
         keyboard = None
         if settings.app_base_url:
             url = build_site_url(
@@ -98,13 +99,22 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
             )
         try:
             await bot.send_message(chat_id=user["telegram_id"], text=text, reply_markup=keyboard)
-        except TelegramAPIError as exc:
+        except (TelegramAPIError, OSError, asyncio.TimeoutError) as exc:
+            # Do not put exception text in the database: a transport exception can
+            # contain the request URL, including the bot token or proxy credentials.
+            error = type(exc).__name__
+            logger.warning("Telegram delivery failed for notification %s (%s)", notification["id"], error)
+            if isinstance(exc, (TelegramForbiddenError, TelegramBadRequest)):
+                # The person blocked/stopped the bot, or Telegram rejected the
+                # destination. Repeating the same request will not fix that.
+                await notifications_repo.mark_failed(conn, notification["id"], error)
+                continue
             attempts = notification["attempts"] + 1
             if attempts >= settings.notification_max_attempts:
-                await notifications_repo.mark_failed(conn, notification["id"], str(exc))
+                await notifications_repo.mark_failed(conn, notification["id"], error)
             else:
-                next_send_at = datetime.now(timezone.utc) + timedelta(seconds=settings.notification_retry_delay_seconds)
-                await notifications_repo.mark_retry(conn, notification["id"], next_send_at, str(exc))
+                next_attempt_at = datetime.now(timezone.utc) + timedelta(seconds=settings.notification_retry_delay_seconds)
+                await notifications_repo.mark_retry(conn, notification["id"], next_attempt_at, error)
         else:
             await notifications_repo.mark_sent(conn, notification["id"])
 
@@ -250,3 +260,6 @@ async def run_background_loop(pool: asyncpg.Pool, bot: Bot | None, settings: Set
     except asyncio.CancelledError:
         logger.info("Background task loop stopped")
         raise
+    finally:
+        if bot is not None:
+            await bot.session.close()

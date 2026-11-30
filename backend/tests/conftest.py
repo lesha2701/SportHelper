@@ -2176,6 +2176,7 @@ def client(monkeypatch: pytest.MonkeyPatch):
             "created_at": existing["created_at"] if existing else now,
             "sent_at": None,
             "read_at": existing["read_at"] if existing else None,
+            "next_attempt_at": None,
         }
 
     async def fake_cancel_pending_for_entity(conn, entity_type, entity_id):
@@ -2185,19 +2186,25 @@ def client(monkeypatch: pytest.MonkeyPatch):
 
     async def fake_list_due(conn, limit=100):
         now = datetime.now(timezone.utc)
-        due = [r for r in notifications_store.values() if r["status"] == "pending" and r["send_at"] <= now]
-        return sorted(due, key=lambda r: r["send_at"])[:limit]
+        due = [
+            r for r in notifications_store.values()
+            if r["status"] == "pending" and r["send_at"] <= now
+            and (r.get("next_attempt_at") is None or r["next_attempt_at"] <= now)
+        ]
+        return sorted(due, key=lambda r: r.get("next_attempt_at") or r["send_at"])[:limit]
 
     async def fake_mark_sent(conn, notification_id):
         for record in notifications_store.values():
             if record["id"] == notification_id:
                 record["status"] = "sent"
                 record["sent_at"] = datetime.now(timezone.utc)
+                record["next_attempt_at"] = None
+                record["last_error"] = None
 
-    async def fake_mark_retry(conn, notification_id, next_send_at, error):
+    async def fake_mark_retry(conn, notification_id, next_attempt_at, error):
         for record in notifications_store.values():
             if record["id"] == notification_id:
-                record["send_at"] = next_send_at
+                record["next_attempt_at"] = next_attempt_at
                 record["attempts"] += 1
                 record["last_error"] = error
 

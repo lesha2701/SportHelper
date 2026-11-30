@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     telegram_enabled: bool = Field(default=False, alias="TELEGRAM_ENABLED")
     telegram_bot_token: str = Field(default="", alias="TELEGRAM_BOT_TOKEN")
     telegram_bot_username: str = Field(default="", alias="TELEGRAM_BOT_USERNAME")
+    # Outbound HTTP CONNECT or SOCKS5 proxy for Bot API calls from both processes.
+    # Leave empty when the server can reach Telegram directly.
+    telegram_proxy_url: str = Field(default="", alias="TELEGRAM_PROXY_URL")
 
     database_url: str = Field(
         default="postgresql://teamflow:teamflow@localhost:5432/teamflow_sandbox",
