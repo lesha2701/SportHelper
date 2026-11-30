@@ -10,7 +10,7 @@ import asyncpg
 
 _NOTIFICATION_FIELDS = (
     "id, user_id, category, title, body, entity_type, entity_id, send_at, "
-    "status, attempts, last_error, dedup_key, created_at, sent_at, read_at"
+    "status, attempts, last_error, dedup_key, created_at, sent_at, read_at, next_attempt_at"
 )
 
 
@@ -40,6 +40,7 @@ async def create_or_reschedule(
             status = 'pending',
             attempts = 0,
             last_error = NULL,
+            next_attempt_at = NULL,
             sent_at = NULL
         WHERE notifications.status != 'sent'
         """,
@@ -67,7 +68,8 @@ async def list_due(conn: asyncpg.Connection, limit: int = 100) -> list[dict[str,
         f"""
         SELECT {_NOTIFICATION_FIELDS} FROM notifications
         WHERE status = 'pending' AND send_at <= now()
-        ORDER BY send_at
+          AND (next_attempt_at IS NULL OR next_attempt_at <= now())
+        ORDER BY COALESCE(next_attempt_at, send_at)
         LIMIT $1
         """,
         limit,
@@ -115,18 +117,18 @@ async def mark_all_read(conn: asyncpg.Connection, user_id: UUID) -> None:
 
 async def mark_sent(conn: asyncpg.Connection, notification_id: UUID) -> None:
     await conn.execute(
-        "UPDATE notifications SET status = 'sent', sent_at = now() WHERE id = $1", notification_id
+        "UPDATE notifications SET status = 'sent', sent_at = now(), next_attempt_at = NULL, last_error = NULL WHERE id = $1", notification_id
     )
 
 
-async def mark_retry(conn: asyncpg.Connection, notification_id: UUID, next_send_at: datetime, error: str) -> None:
+async def mark_retry(conn: asyncpg.Connection, notification_id: UUID, next_attempt_at: datetime, error: str) -> None:
     await conn.execute(
         """
-        UPDATE notifications SET send_at = $2, attempts = attempts + 1, last_error = $3
+        UPDATE notifications SET next_attempt_at = $2, attempts = attempts + 1, last_error = $3
         WHERE id = $1
         """,
         notification_id,
-        next_send_at,
+        next_attempt_at,
         error,
     )
 

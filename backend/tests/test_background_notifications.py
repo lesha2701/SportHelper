@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
+from aiogram.exceptions import TelegramForbiddenError
+from aiogram.methods import SendMessage
 
 from app.config import get_settings
 from app.services import background
@@ -91,3 +95,72 @@ async def test_notifications_are_in_app_only_without_a_bot(logged_in_client, log
     await background.send_due_notifications(None, None, get_settings())
 
     assert [n["status"] for n in client.notifications_store.values()] == ["sent"]
+
+
+async def test_telegram_network_failure_retries_without_hiding_bell_or_resending_copies(
+    logged_in_client, login_as, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _ = logged_in_client
+    _, coach_token = _book_a_coach(client, login_as, 870009, 870010, link_coach_telegram=555009)
+    email_copies: list[str] = []
+    push_copies: list[str] = []
+
+    async def email_copy(user, notification, settings):
+        email_copies.append(str(notification["id"]))
+
+    async def push_copy(conn, notification, settings):
+        push_copies.append(str(notification["id"]))
+
+    monkeypatch.setattr(background, "_email_copy", email_copy)
+    monkeypatch.setattr(background.push_service, "push_notification", push_copy)
+
+    class UnreachableBot:
+        async def send_message(self, **kwargs):
+            raise OSError("proxy transport failed; credentials must not be stored")
+
+    await background.send_due_notifications(None, UnreachableBot(), get_settings())
+    record = next(iter(client.notifications_store.values()))
+    assert record["status"] == "pending"
+    assert record["send_at"] <= datetime.now(timezone.utc)
+    assert record["next_attempt_at"] > datetime.now(timezone.utc)
+    assert record["last_error"] == "OSError"
+    assert len(client.get("/api/notifications", headers={"Authorization": f"Bearer {coach_token}"}).json()) == 1
+
+    bot = _CapturingBot()
+    await background.send_due_notifications(None, bot, get_settings())
+    assert bot.sent == []  # backoff is respected
+
+    record["next_attempt_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
+    await background.send_due_notifications(None, bot, get_settings())
+    assert len(bot.sent) == 1
+    assert record["status"] == "sent"
+    assert len(email_copies) == len(push_copies) == 1
+
+
+async def test_telegram_notification_escapes_dynamic_text(logged_in_client, login_as) -> None:
+    client, _ = logged_in_client
+    _book_a_coach(client, login_as, 870011, 870012, link_coach_telegram=555011)
+    record = next(iter(client.notifications_store.values()))
+    record["title"] = "Заявка <новая>"
+    record["body"] = "Спортсмен <Аня & Олег>"
+
+    bot = _CapturingBot()
+    await background.send_due_notifications(None, bot, get_settings())
+
+    assert bot.sent[0]["text"] == "<b>Заявка &lt;новая&gt;</b>\nСпортсмен &lt;Аня &amp; Олег&gt;"
+
+
+async def test_blocked_bot_is_not_retried(logged_in_client, login_as) -> None:
+    client, _ = logged_in_client
+    _book_a_coach(client, login_as, 870013, 870014, link_coach_telegram=555013)
+
+    class BlockedBot:
+        async def send_message(self, **kwargs):
+            raise TelegramForbiddenError(SendMessage(chat_id=kwargs["chat_id"], text=kwargs["text"]), "bot was blocked")
+
+    await background.send_due_notifications(None, BlockedBot(), get_settings())
+
+    record = next(iter(client.notifications_store.values()))
+    assert record["status"] == "failed"
+    assert record["attempts"] == 1
+    assert record["last_error"] == "TelegramForbiddenError"

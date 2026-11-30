@@ -95,6 +95,32 @@ def test_the_command_menu_contains_only_start() -> None:
     assert [c.command for c in bot_module.BOT_COMMANDS] == ["start"]
 
 
+def test_proxy_is_used_by_the_shared_bot_factory(monkeypatch) -> None:
+    """Both run_bot.py and the backend notification worker call create_bot."""
+    proxy = "socks5://user:password@proxy.example:1080"
+    configured: list[str | None] = []
+
+    def recording_session(*, proxy):
+        configured.append(proxy)
+        return RecordingSession()
+
+    monkeypatch.setattr(bot_module, "AiohttpSession", recording_session)
+    bot = bot_module.create_bot(Settings(_env_file=None, TELEGRAM_BOT_TOKEN="1:abc", TELEGRAM_PROXY_URL=proxy))
+
+    assert configured == [proxy]
+    assert isinstance(bot.session, RecordingSession)
+
+
+def test_bad_proxy_url_does_not_expose_credentials() -> None:
+    secret = "secret-password"
+    settings = Settings(_env_file=None, TELEGRAM_BOT_TOKEN="1:abc", TELEGRAM_PROXY_URL=f"https://user:{secret}@proxy.example:443")
+
+    with pytest.raises(ValueError, match="TELEGRAM_PROXY_URL") as error:
+        bot_module.create_bot(settings)
+
+    assert secret not in str(error.value)
+
+
 from tests.test_auth_postgres import pg  # noqa: E402,F401  (fixture)
 
 
