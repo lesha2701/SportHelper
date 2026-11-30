@@ -52,6 +52,7 @@ class FakeAuthStore:
         record: dict[str, Any] = {
             "id": uuid4(),
             "telegram_id": None,
+            "vk_id": None,
             "username": None,
             "first_name": "User",
             "last_name": None,
@@ -217,7 +218,7 @@ def install(monkeypatch: pytest.MonkeyPatch, store: FakeAuthStore) -> None:
 
     async def anonymize(conn, user_id):
         record = store.users[user_id]
-        record.update(email=None, email_verified_at=None, password_hash=None, telegram_id=None, username=None,
+        record.update(email=None, email_verified_at=None, password_hash=None, telegram_id=None, vk_id=None, username=None,
                       photo_url=None, avatar_file_id=None, first_name="Удалённый пользователь", last_name=None,
                       language_code=None, active_mode=None, deleted_at=_now())
         for sid in [s for s, row in store.sessions.items() if row["user_id"] == user_id]:

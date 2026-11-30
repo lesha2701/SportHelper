@@ -210,6 +210,10 @@ nano .env
   закрытый исходящий HTTP CONNECT или SOCKS5-прокси. Например,
   `socks5://user:password@proxy.example:1080`. Этот адрес используют **оба**
   контейнера: `bot` для команд и `backend` для отправки уведомлений.
+- `VK_ENABLED`, `VK_GROUP_ID`, `VK_GROUP_URL`, `VK_GROUP_TOKEN`,
+  `VK_CALLBACK_SECRET`, `VK_CONFIRMATION_CODE` — необязательный канал уведомлений
+  через сообщения сообщества ВКонтакте. Пошаговая настройка — в
+  [docs/vk-notifications.md](vk-notifications.md).
 - `YANDEX_DISK_OAUTH_TOKEN` и `YANDEX_API_KEY` — если хотите загрузку файлов
   и ИИ-функции сразу; можно оставить пустыми и добавить позже (приложение
   запустится и без них, просто эти функции будут отключены)

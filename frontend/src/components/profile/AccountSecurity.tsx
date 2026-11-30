@@ -1,4 +1,4 @@
-import { useTelegramEnabled } from "../../features";
+import { useTelegramEnabled, useVkEnabled } from "../../features";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   cancelAccountDeletion,
@@ -13,7 +13,9 @@ import {
   revokeSession,
   setupMfa,
   startTelegramLink,
+  startVkLink,
   unlinkTelegram,
+  unlinkVk,
   verifyMfa,
   type MfaStatus,
   type Session,
@@ -392,6 +394,76 @@ function TelegramSection() {
   );
 }
 
+// --- VK community messages -----------------------------------------------------------------------------
+
+function VkSection() {
+  const { state, refreshUser } = useAuth();
+  const linked = state.status === "ready" && state.user.vkLinked;
+  const [link, setLink] = useState<{ code: string; groupUrl: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const copyCode = async () => {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link.code);
+      setError(null);
+    } catch {
+      setError("Не удалось скопировать код автоматически. Выделите его и скопируйте вручную.");
+    }
+  };
+
+  const start = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await startVkLink();
+      setLink(result);
+    } catch (err) {
+      setError(toFormError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unlink = async () => {
+    setBusy(true);
+    try {
+      await unlinkVk();
+      await refreshUser();
+      setLink(null);
+    } catch (err) {
+      setError(toFormError(err).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section title="Уведомления ВКонтакте" hint="Получайте уведомления в личных сообщениях сообщества. Они также остаются в колокольчике на сайте.">
+      {error && <Notice kind="danger">{error}</Notice>}
+      {linked ? (
+        <>
+          <Notice kind="success">ВКонтакте подключён.</Notice>
+          <button type="button" className={profileStyles.buttonSecondary} onClick={() => void unlink()} disabled={busy}>Отвязать ВКонтакте</button>
+        </>
+      ) : link ? (
+        <>
+          <Notice kind="info">Отправьте этот код в личные сообщения нашего сообщества. Код действует 30 минут.</Notice>
+          <div className={styles.vkCodeRow}>
+            <code className={styles.vkCode}>{link.code}</code>
+            <button type="button" className={styles.smallButton} onClick={() => void copyCode()}>Скопировать код</button>
+          </div>
+          <a className={profileStyles.buttonPrimary} href={link.groupUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>Открыть сообщество</a>
+          <button type="button" className={profileStyles.buttonSecondary} onClick={() => void refreshUser()}>Я отправил код — обновить</button>
+        </>
+      ) : (
+        <button type="button" className={profileStyles.buttonSecondary} onClick={() => void start()} disabled={busy}>Подключить ВКонтакте</button>
+      )}
+    </Section>
+  );
+}
+
 // --- two-factor (administrators) -----------------------------------------------------------------------
 
 /** Exported because the administration gate shows the same enrolment / code entry in place. */
@@ -636,6 +708,7 @@ function DeleteSection() {
 export function AccountSecurity() {
   const { logout } = useAuth();
   const telegramEnabled = useTelegramEnabled();
+  const vkEnabled = useVkEnabled();
   const [reloadKey, setReloadKey] = useState(0);
 
   return (
@@ -645,6 +718,7 @@ export function AccountSecurity() {
       <PasswordSection onChanged={() => setReloadKey((k) => k + 1)} />
       <SessionsSection reloadKey={reloadKey} />
       {telegramEnabled && <TelegramSection />}
+      {vkEnabled && <VkSection />}
       <MfaSection />
       <DeleteSection />
       <button type="button" className={profileStyles.buttonSecondary} onClick={() => void logout()}>

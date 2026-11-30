@@ -31,6 +31,7 @@ class UserOut(BaseModel):
     last_login_at: datetime | None = None
     # Telegram is an optional notification channel, not an identity.
     telegram_linked: bool = False
+    vk_linked: bool = False
     has_password: bool = False
     is_admin: bool = False
     deletion_requested_at: datetime | None = None
@@ -50,6 +51,7 @@ class UserOut(BaseModel):
             verified = data.get("email_verified_at") is not None
             data.setdefault("email_verified", verified)
             data.setdefault("telegram_linked", data.get("telegram_id") is not None)
+            data.setdefault("vk_linked", data.get("vk_id") is not None)
             data.setdefault(
                 "is_admin",
                 bool(email and verified and str(email).lower() in get_settings().admin_emails_list),

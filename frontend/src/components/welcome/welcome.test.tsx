@@ -43,6 +43,7 @@ function makeUser(completedOnboardingVersion: number): User {
     createdAt: "2026-01-01T00:00:00Z",
     lastLoginAt: null,
     telegramLinked: false,
+    vkLinked: false,
     isAdmin: false,
     deletionRequestedAt: null,
     completedOnboardingVersion,

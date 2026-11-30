@@ -236,6 +236,15 @@ export async function unlinkTelegram(): Promise<void> {
   await apiRequest("/api/auth/telegram/unlink", { method: "POST", successMessage: "Telegram отвязан" });
 }
 
+export async function startVkLink(): Promise<{ code: string; groupUrl: string; expiresIn: number }> {
+  const dto = await apiRequest<{ code: string; group_url: string; expires_in: number }>("/api/auth/vk/link", { method: "POST", ...QUIET });
+  return { code: dto.code, groupUrl: dto.group_url, expiresIn: dto.expires_in };
+}
+
+export async function unlinkVk(): Promise<void> {
+  await apiRequest("/api/auth/vk/unlink", { method: "POST", successMessage: "VK отвязан" });
+}
+
 export async function inspectClaim(token: string): Promise<{ valid: boolean; firstName: string | null }> {
   const dto = await apiRequest<{ valid: boolean; first_name: string | null }>("/api/auth/claim/inspect", {
     method: "POST",
