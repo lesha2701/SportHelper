@@ -7956,7 +7956,7 @@
           "blog"
         ],
         "summary": "Featured",
-        "description": "The one article for the home page: the best of the person's sport, else the best of any sport, else any. Re-ranked once an hour.",
+        "description": "Most liked in the last two weeks, or most popular overall; re-ranked hourly.",
         "operationId": "featured_api_blog_featured_get",
         "responses": {
           "200": {
