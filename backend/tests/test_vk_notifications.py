@@ -156,7 +156,7 @@ async def test_vk_retry_does_not_repeat_telegram_or_bell(monkeypatch) -> None:
     async def enabled(conn, uid, category):
         return True
 
-    async def failing_send(*args):
+    async def failing_send(*args, **kwargs):
         raise VKDeliveryError(6)
 
     async def retry(conn, uid, next_at, error):
