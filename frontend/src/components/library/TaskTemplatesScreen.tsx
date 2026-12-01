@@ -242,7 +242,7 @@ export function TaskTemplatesScreen({ token, createRequest }: { token: string; c
         <StateScreen
           kind="empty"
           title="Пока нет шаблонов"
-          description="Соберите шаблон один раз — потом сможете быстро назначить его любой команде из вкладки «Задания»."
+          description="Соберите шаблон один раз и используйте его при назначении домашнего задания после личной тренировки."
         />
       ) : filtered.length === 0 ? (
         <StateScreen kind="empty" title="Ничего не найдено" description="Попробуйте изменить запрос." />

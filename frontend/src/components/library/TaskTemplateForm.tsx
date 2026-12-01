@@ -9,6 +9,7 @@ import type { TaskTemplate } from "../../types/taskTemplate";
 import { DragReorderList } from "../shared/DragReorderList";
 import profileStyles from "../profile/profile.module.css";
 import { TitleWithBack } from "../shared/BackArrow";
+import { TEAM_FEATURES_VISIBLE } from "../../featureVisibility";
 
 interface TaskTemplateFormProps {
   token: string;
@@ -128,7 +129,7 @@ export function TaskTemplateForm({ token, initial, onSaved, onCancel }: TaskTemp
           </span>
           <input className={profileStyles.input} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={150} />
         </label>
-        <label className={profileStyles.field}>
+        {TEAM_FEATURES_VISIBLE && <label className={profileStyles.field}>
           <span className={profileStyles.label}>План тренировки</span>
           <select className={profileStyles.select} value={planId} onChange={(e) => setPlanId(e.target.value)}>
             <option value="">Без плана</option>
@@ -138,7 +139,7 @@ export function TaskTemplateForm({ token, initial, onSaved, onCancel }: TaskTemp
               </option>
             ))}
           </select>
-        </label>
+        </label>}
         </div>
 
         <label className={profileStyles.field}>
@@ -170,7 +171,7 @@ export function TaskTemplateForm({ token, initial, onSaved, onCancel }: TaskTemp
           </div>
         )}
 
-        <div className={profileStyles.field}>
+        {TEAM_FEATURES_VISIBLE && <div className={profileStyles.field}>
           <span className={profileStyles.label}>Формат подтверждения</span>
           {REQUIREMENT_FIELDS.map((field) => (
             <label key={field.key} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8, padding: "4px 0" }}>
@@ -182,9 +183,9 @@ export function TaskTemplateForm({ token, initial, onSaved, onCancel }: TaskTemp
               <span>{field.label}</span>
             </label>
           ))}
-        </div>
+        </div>}
 
-        {requirements.requireMetricValue && (
+        {TEAM_FEATURES_VISIBLE && requirements.requireMetricValue && (
           <div className={profileStyles.fieldGrid}>
             <label className={profileStyles.field}>
               <span className={profileStyles.label}>Показатель</span>
@@ -196,7 +197,7 @@ export function TaskTemplateForm({ token, initial, onSaved, onCancel }: TaskTemp
             </label>
           </div>
         )}
-        {requirements.requireMetricValue && (
+        {TEAM_FEATURES_VISIBLE && requirements.requireMetricValue && (
           <label className={profileStyles.field}>
             <span className={profileStyles.label}>Целевое значение</span>
             <input className={profileStyles.input} type="number" value={metricTarget} onChange={(e) => setMetricTarget(e.target.value)} />

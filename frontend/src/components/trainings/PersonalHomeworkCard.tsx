@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { createPersonalHomework, getPersonalHomework, reviewPersonalHomework, submitPersonalHomework } from "../../api/personalHomework";
 import { listMyExercises } from "../../api/exercises";
 import { getPlan } from "../../api/plans";
+import { listMyTemplates } from "../../api/taskTemplates";
 import { ApiError } from "../../api/client";
 import type { Booking } from "../../types/booking";
 import type { Exercise } from "../../types/exercise";
 import type { PersonalHomework } from "../../types/personalHomework";
+import type { TaskTemplate } from "../../types/taskTemplate";
 import { AuthenticatedImage } from "../shared/AuthenticatedImage";
 import { AuthenticatedVideo } from "../shared/AuthenticatedVideo";
 import { Icon } from "../shared/Icon";
@@ -28,6 +30,9 @@ export function PersonalHomeworkCard({ token, booking, role }: { token: string; 
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [library, setLibrary] = useState<Exercise[]>([]);
+  const [templates, setTemplates] = useState<TaskTemplate[]>([]);
+  const [templateId, setTemplateId] = useState("");
+  const [appliedTemplate, setAppliedTemplate] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [title, setTitle] = useState("Домашняя работа после занятия");
@@ -53,6 +58,8 @@ export function PersonalHomeworkCard({ token, booking, role }: { token: string; 
     try {
       const items = await listMyExercises(token);
       setLibrary(items);
+      try { setTemplates(await listMyTemplates(token)); }
+      catch { setError("Не удалось загрузить шаблоны. Вы можете заполнить задание вручную."); }
       const plan = booking.trainingPlanId ? await getPlan(token, booking.trainingPlanId).catch(() => null) : null;
       if (plan) setSelected([...new Set(plan.exercises.map((item) => item.exerciseId))].slice(0, 10));
     } catch (err) {
@@ -71,6 +78,18 @@ export function PersonalHomeworkCard({ token, booking, role }: { token: string; 
       setHomework(value); setEditing(false);
     } catch (err) { setError(err instanceof ApiError ? err.message : "Не удалось отправить задание"); }
     finally { setBusy(false); }
+  };
+
+  const applyTemplate = () => {
+    const template = templates.find((item) => item.id === templateId);
+    if (!template) return;
+    setTitle(template.title);
+    setInstructions(template.description ?? "");
+    const available = new Set(library.map((item) => item.id));
+    const ids = template.exercises.map((item) => item.exerciseId);
+    setSelected(ids.filter((id) => available.has(id)).slice(0, 10));
+    setAppliedTemplate(template.title);
+    setError(ids.length > 10 || ids.some((id) => !available.has(id)) ? "Некоторые упражнения шаблона недоступны или превышают лимит в 10 упражнений. Проверьте выбор." : null);
   };
 
   const sendReport = async () => {
@@ -112,12 +131,26 @@ export function PersonalHomeworkCard({ token, booking, role }: { token: string; 
 
       {!homework && editing && (
         <div className={styles.formStack}>
+          {templates.length > 0 && <div className={styles.templatePicker}>
+            <label className={styles.field}>Начать с шаблона
+            <select className={profileStyles.select} value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
+              <option value="">Выберите шаблон</option>
+              {templates.map((template) => <option key={template.id} value={template.id}>{template.title}</option>)}
+            </select>
+            </label>
+            {templateId && <div className={styles.templatePreview}>
+              {templates.find((item) => item.id === templateId)?.description && <p>{templates.find((item) => item.id === templateId)?.description}</p>}
+              <span>Упражнения: {templates.find((item) => item.id === templateId)?.exercises.map((item) => item.exerciseName || "Упражнение").join(", ") || "не добавлены"}</span>
+              <button type="button" className={profileStyles.buttonSecondary} onClick={applyTemplate}>Применить шаблон</button>
+            </div>}
+            <p className={styles.hint}>{appliedTemplate ? `Применён шаблон «${appliedTemplate}».` : "Шаблон заполнит название, описание и упражнения."} Перед отправкой всё можно изменить.</p>
+          </div>}
           <label className={styles.field}>Название<input className={profileStyles.input} value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} /></label>
           <label className={styles.field}>Что нужно сделать<textarea className={profileStyles.textarea} value={instructions} maxLength={2000} onChange={(e) => setInstructions(e.target.value)} placeholder="Например, на что обратить внимание при выполнении" /></label>
           <label className={styles.field}>Срок выполнения<input className={profileStyles.input} type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
           <div className={styles.field}>
             <strong>Упражнения из библиотеки · {selected.length}/10</strong>
-            {booking.trainingPlanId && <p className={styles.hint}>Упражнения из плана занятия уже отмечены. Можно изменить выбор.</p>}
+            {booking.trainingPlanId && !appliedTemplate && <p className={styles.hint}>Упражнения из плана занятия уже отмечены. Можно изменить выбор.</p>}
             <input className={profileStyles.input} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Найти упражнение" aria-label="Найти упражнение" />
             {library.length === 0 && <p className={styles.hint}>В библиотеке пока нет упражнений. Добавьте их перед назначением.</p>}
             <div className={styles.pickerList}>
