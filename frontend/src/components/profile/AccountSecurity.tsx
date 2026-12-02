@@ -375,13 +375,16 @@ function TelegramSection() {
         </>
       ) : botUrl ? (
         <>
-          <Notice kind="info">Откройте бота и подтвердите подключение. Ссылка действует 30 минут.</Notice>
+          <Notice kind="info">Откройте бота, нажмите «Запустить» и подтвердите подключение. Затем вернитесь сюда. Ссылка действует 30 минут.</Notice>
           <a className={profileStyles.buttonPrimary} href={botUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
             <Icon name="send" size={16} />
             Открыть бота
           </a>
           <button type="button" className={profileStyles.buttonSecondary} onClick={() => void refreshUser()}>
             Я подтвердил — обновить
+          </button>
+          <button type="button" className={profileStyles.buttonSecondary} onClick={() => void start()} disabled={busy}>
+            Получить новую ссылку
           </button>
         </>
       ) : (

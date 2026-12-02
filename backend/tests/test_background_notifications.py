@@ -53,7 +53,7 @@ async def test_due_notification_carries_site_deep_link_button(logged_in_client, 
         assert len(bot.sent) == 1
         assert bot.sent[0]["chat_id"] == 555001
         button = bot.sent[0]["reply_markup"].inline_keyboard[0][0]
-        assert button.text == "Открыть на сайте"
+        assert button.text == "Открыть заявку"
         assert button.url == f"https://sportarenaglobal.ru/?open=booking_requested&id={booking['id']}"
     finally:
         get_settings.cache_clear()

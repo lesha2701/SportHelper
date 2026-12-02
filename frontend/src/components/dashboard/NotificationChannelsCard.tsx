@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { startVkLink } from "../../api/auth";
+import { startTelegramLink, startVkLink } from "../../api/auth";
 import { useOptionalAuth } from "../../context/AuthContext";
-import { useVkEnabled } from "../../features";
+import { useTelegramEnabled, useVkEnabled } from "../../features";
 import { Icon } from "../shared/Icon";
 import styles from "./dashboard.module.css";
 
@@ -15,18 +15,27 @@ type VkLink = { code: string; groupUrl: string };
 export function NotificationChannelsCard() {
   const auth = useOptionalAuth();
   const vkEnabled = useVkEnabled();
+  const telegramEnabled = useTelegramEnabled();
   const linked = auth?.state.status === "ready" && auth.state.user.vkLinked;
+  const telegramLinked = auth?.state.status === "ready" && auth.state.user.telegramLinked;
   const [link, setLink] = useState<VkLink | null>(null);
+  const [telegramUrl, setTelegramUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!auth || !vkEnabled || linked) return null;
+  const showVk = vkEnabled && !linked;
+  const showTelegram = telegramEnabled && !telegramLinked;
+  if (!auth || (!showVk && !showTelegram)) return null;
 
-  const connect = async () => {
+  const connect = async (channel: "vk" | "telegram") => {
     setBusy(true);
     setError(null);
     try {
-      setLink(await startVkLink());
+      if (channel === "telegram") {
+        setTelegramUrl((await startTelegramLink()).botUrl);
+      } else {
+        setLink(await startVkLink());
+      }
     } catch {
       setError("Не удалось подготовить подключение. Попробуйте ещё раз.");
     } finally {
@@ -57,14 +66,14 @@ export function NotificationChannelsCard() {
       </div>
 
       <div className={styles.notificationChannelList}>
-        <div className={styles.notificationChannel}>
+        {showVk && <div className={styles.notificationChannel}>
           <div className={styles.notificationChannelMark} aria-hidden="true">VK</div>
           <div className={styles.notificationChannelText}>
             <strong>ВКонтакте</strong>
             <span>Уведомления будут приходить в личные сообщения нашего сообщества.</span>
           </div>
           {!link ? (
-            <button type="button" className={styles.quickAction} onClick={() => void connect()} disabled={busy}>
+            <button type="button" className={styles.quickAction} onClick={() => void connect("vk")} disabled={busy}>
               <Icon name="message" size={16} />
               {busy ? "Готовим…" : "Подключить"}
             </button>
@@ -88,7 +97,37 @@ export function NotificationChannelsCard() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
+        {showTelegram && <div className={styles.notificationChannel}>
+          <div className={styles.notificationChannelMark} aria-hidden="true"><Icon name="send" size={20} /></div>
+          <div className={styles.notificationChannelText}>
+            <strong>Telegram</strong>
+            <span>Уведомления будут приходить в личный чат с ботом.</span>
+          </div>
+          {!telegramUrl ? (
+            <button type="button" className={styles.quickAction} onClick={() => void connect("telegram")} disabled={busy}>
+              Подключить Telegram
+            </button>
+          ) : (
+            <div className={styles.notificationLinkSteps}>
+              <div className={styles.notificationLinkInstruction}>
+                <strong>Осталось подключить Telegram</strong>
+                <span>Откройте бота, нажмите «Запустить» и подтвердите подключение. Затем вернитесь сюда.</span>
+              </div>
+              <div className={styles.notificationStepActions} aria-label="Шаги подключения Telegram">
+                <a className={styles.notificationStepButton} href={telegramUrl} target="_blank" rel="noopener noreferrer">
+                  <span>1</span> Открыть бота
+                </a>
+                <button type="button" className={styles.notificationStepButton} onClick={() => void auth.refreshUser()}>
+                  <span>2</span> Я подтвердил
+                </button>
+                <button type="button" className={styles.notificationStepButton} onClick={() => void connect("telegram")} disabled={busy}>
+                  Получить новую ссылку
+                </button>
+              </div>
+            </div>
+          )}
+        </div>}
       </div>
       {error && <p className={styles.notificationChannelsError} role="alert">{error}</p>}
     </section>
