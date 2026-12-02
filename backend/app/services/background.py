@@ -51,6 +51,15 @@ logger = logging.getLogger("teamflow.background")
 # Money events are also e-mailed: a trainer who never linked Telegram and is not looking at the site would otherwise not learn that
 # a player paid. Best effort and once only - a mail problem never blocks, delays or repeats anything.
 EMAILED_CATEGORIES = frozenset({"payment_update", "earning_update", "withdrawal_update", "finance_admin"})
+NOTIFICATION_LINK_LABELS = {
+    "booking_requested": "Открыть заявку",
+    "booking_decided": "Открыть запись",
+    "training_reminder": "Открыть тренировку",
+}
+
+
+def _notification_link_label(category: str) -> str:
+    return NOTIFICATION_LINK_LABELS.get(category, "Открыть в SportArena")
 
 
 async def _email_copy(user: dict, notification: dict, settings: Settings) -> None:
@@ -73,7 +82,7 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
             continue
 
         user = await users_repo.get_by_id(conn, notification["user_id"])
-        if user is None or user.get("deleted_at") is not None:
+        if user is None or user.get("deleted_at") is not None or user.get("is_banned"):
             await notifications_repo.mark_cancelled(conn, notification["id"])
             continue
 
@@ -100,7 +109,7 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
                 settings.app_base_url, {"open": notification["category"], "id": str(notification["entity_id"])}
             )
             keyboard = InlineKeyboardMarkup(
-                inline_keyboard=[[InlineKeyboardButton(text="Открыть на сайте", url=url)]]
+                inline_keyboard=[[InlineKeyboardButton(text=_notification_link_label(notification["category"]), url=url)]]
             )
         try:
             await bot.send_message(chat_id=user["telegram_id"], text=text, reply_markup=keyboard)
@@ -139,17 +148,12 @@ async def send_due_vk_notifications(conn: asyncpg.Connection, settings: Settings
             url = build_site_url(settings.app_base_url, {
                 "open": delivery["category"], "id": str(delivery["entity_id"])
             })
-            labels = {
-                "booking_requested": "Открыть заявку",
-                "booking_decided": "Открыть запись",
-                "training_reminder": "Открыть тренировку",
-            }
             keyboard = {
                 "inline": True,
                 "buttons": [[{
                     "action": {
                         "type": "open_link",
-                        "label": labels.get(delivery["category"], "Открыть в SportArena"),
+                        "label": _notification_link_label(delivery["category"]),
                         "link": url,
                     }
                 }]],
