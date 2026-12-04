@@ -92,15 +92,15 @@
 .notificationChannelsTitle { margin: 0; color: var(--color-text); font: 500 clamp(23px, 2.5vw, 30px)/1.1 var(--font-display); }
 .notificationChannelsDescription { max-width: 650px; margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.5; }
 .notificationChannelList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 10px; }
-.notificationChannel { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.notificationChannel { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; min-width: 0; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface-alt); }
 .notificationChannelMark { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #0077ff; color: #fff; font: 700 14px/1 var(--font-body); }
 .notificationChannelText { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; gap: 3px; }
 .notificationChannelText strong { color: var(--color-text); font-size: 15px; }
 .notificationChannelText span { color: var(--color-text-secondary); font-size: 13px; line-height: 1.35; }
-.notificationLinkSteps { display: flex; flex: 1 1 560px; flex-direction: column; align-items: stretch; gap: 12px; min-width: min(100%, 420px); }
+.notificationLinkSteps { display: flex; flex: 1 0 100%; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; }
 .notificationLinkInstruction { display: flex; flex-direction: column; gap: 5px; color: var(--color-text-secondary); font-size: 13px; line-height: 1.4; }
 .notificationLinkInstruction strong { color: var(--color-text); font-size: 15px; }
-.notificationLinkInstruction code { align-self: flex-start; margin-top: 3px; padding: 8px 10px; border-radius: 8px; color: var(--color-text); background: var(--color-surface); font: 700 13px/1.1 var(--font-body); letter-spacing: .04em; overflow-wrap: anywhere; }
+.notificationLinkInstruction code { align-self: flex-start; max-width: 100%; margin-top: 3px; padding: 8px 10px; border-radius: 8px; color: var(--color-text); background: var(--color-surface); font: 700 13px/1.1 var(--font-body); letter-spacing: .04em; overflow-wrap: anywhere; }
 .notificationStepActions { display: flex; gap: 8px; flex-wrap: wrap; }
 .notificationStepButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: var(--control-height); padding: 0 15px; border: 1px solid var(--color-primary-fill); border-radius: var(--radius-pill); color: var(--color-on-fill); background: var(--color-primary-fill); font: 600 13px/1.2 var(--font-body); cursor: pointer; text-decoration: none; transition: transform var(--transition-fast), background-color var(--transition-fast); }
 .notificationStepButton:hover { background: var(--color-primary-fill-hover); }
@@ -110,7 +110,7 @@
 @media (max-width: 680px) {
   .notificationChannel { align-items: flex-start; flex-wrap: wrap; }
   .notificationChannel > .quickAction { width: calc(100% - 53px); margin-left: 53px; }
-  .notificationLinkSteps { width: 100%; padding-left: 53px; }
+  .notificationLinkSteps { width: 100%; }
   .notificationStepActions, .notificationStepButton { width: 100%; }
 }
 
