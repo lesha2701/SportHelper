@@ -39,16 +39,16 @@ def _wrap_html(title: str, paragraphs: list[str], button: tuple[str, str] | None
 
 def verification_email(
     settings: Settings, to: str, first_name: str, token: str, next_path: str | None = None,
-    registration_code: bool = False,
+    registration_code: str | None = None,
 ) -> OutgoingEmail:
     url = _link(settings, "/verify-email", token, next_path)
     hours = settings.email_verify_ttl_hours
     paragraphs = [
         f"Здравствуйте, {first_name}!",
-        (f"Код подтверждения: {token}. Введите его на странице регистрации, которую вы оставили открытой."
+        (f"Код подтверждения: {registration_code}. Введите его на странице регистрации, которую вы оставили открытой."
          if registration_code else "Чтобы завершить регистрацию, подтвердите адрес электронной почты: на странице по ссылке нужно ввести пароль, "
          "который вы указали при регистрации (если не помните — можно задать новый)."),
-        (f"Код действует {hours} ч. и используется один раз." if registration_code else f"Ссылка действует {hours} ч. и открывается один раз."),
+        ("Код действует 15 минут и используется один раз." if registration_code else f"Ссылка действует {hours} ч. и открывается один раз."),
     ]
     text = "\n\n".join(paragraphs) + f"\n\n{('Если страница закрылась, откройте ссылку и введите выбранный при регистрации пароль: ' if registration_code else 'Подтвердить email: ')}{url}\n\nЕсли вы не регистрировались — просто проигнорируйте письмо: без вашего подтверждения аккаунт не заработает."
     return OutgoingEmail(

@@ -20,7 +20,6 @@ import { PublicCoachesPage } from "./components/public/PublicCoachesPage";
 import { CookieBanner } from "./components/shared/CookieBanner";
 import { StateScreen } from "./components/StateScreen";
 import { PaymentReturnPage } from "./components/payments/PaymentReturnPage";
-import { OnboardingGate } from "./components/welcome/OnboardingGate";
 import { Workspace } from "./Workspace";
 
 // The administration code is only downloaded by a signed-in administrator who opens /admin. That is a
@@ -61,7 +60,7 @@ function openPage(path: string): ReactNode | null {
 
 function Routes() {
   const { path, search } = useLocation();
-  const { state, retry, updateUser } = useAuth();
+  const { state, retry } = useAuth();
 
   if (state.status === "loading") {
     return <StateScreen kind="loading" title="Загрузка…" />;
@@ -100,11 +99,7 @@ function Routes() {
       );
     }
     if (path !== "/" && !blogPath) return <Redirect to="/" />;
-    return (
-      <OnboardingGate token={state.token} user={state.user} onUserUpdated={updateUser}>
-        <Workspace key={path === "/" && APP_INTENT_PARAMS.some((key) => params.has(key)) ? search : "workspace"} token={state.token} blogPath={blogPath} />
-      </OnboardingGate>
-    );
+    return <Workspace key={path === "/" && APP_INTENT_PARAMS.some((key) => params.has(key)) ? search : "workspace"} token={state.token} blogPath={blogPath} />;
   }
 
   // Guest.

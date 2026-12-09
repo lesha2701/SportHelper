@@ -39,7 +39,10 @@ export function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [role, setRole] = useState<Role | null>(null);
+  const [role, setRole] = useState<Role | null>(() => {
+    const selected = new URLSearchParams(search).get("role");
+    return selected === "player" || selected === "coach" ? selected : null;
+  });
   const [coachDetails, setCoachDetails] = useState<ApplicationDetails>({ sport: "", qualification: "", experience: "", about: "", links: [], inn: "", self_employed_confirmed: false });
   const [coachDocuments, setCoachDocuments] = useState<File[]>([]);
   const [consents, setConsents] = useState<ConsentState>({});

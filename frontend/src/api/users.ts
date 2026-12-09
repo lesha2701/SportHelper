@@ -15,7 +15,7 @@ export async function removeUserAvatar(token: string): Promise<User> {
 
 /** Records that the welcome guide was finished or skipped. No body and no user
  * id: the server only ever updates the signed-in user. Silent because the
- * caller (OnboardingGate) shows its own, softer message on failure. */
+ * caller (FirstStepsCard) shows an inline retry message on failure. */
 export async function completeOnboarding(token: string): Promise<User> {
   const dto = await apiRequest<UserDto>("/api/users/me/onboarding/complete", { method: "POST", token, silent: true });
   return mapUserDto(dto);

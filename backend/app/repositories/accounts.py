@@ -40,6 +40,12 @@ async def verify_email(
                 token["new_email"],
                 new_password_hash,
             )
+            # Confirmation by either code or fallback link invalidates its sibling too.
+            await conn.execute(
+                "UPDATE auth_tokens SET used_at = now() WHERE user_id = $1 "
+                "AND purpose = 'email_verify' AND used_at IS NULL",
+                token["user_id"],
+            )
             user = await users_repo.get_by_id(conn, token["user_id"])
     except asyncpg.UniqueViolationError:
         return "email_taken", None

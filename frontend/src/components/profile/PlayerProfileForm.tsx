@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../api/client";
 import { SKILL_LEVEL_LABELS, type PlayerProfile, type PlayerProfileInput, type SkillLevel } from "../../types/profile";
 import { SportSelect } from "../shared/SportSelect";
@@ -12,7 +13,11 @@ interface PlayerProfileFormProps {
 }
 
 export function PlayerProfileForm({ initial, onSubmit, onCancel }: PlayerProfileFormProps) {
-  const [fullName, setFullName] = useState(initial?.fullName ?? "");
+  const { state: auth } = useAuth();
+  const accountName = auth.status === "ready"
+    ? [auth.user.firstName, auth.user.lastName].filter(Boolean).join(" ")
+    : "";
+  const [fullName, setFullName] = useState(initial?.fullName ?? accountName);
   const [age, setAge] = useState(initial?.age?.toString() ?? "");
   const [heightCm, setHeightCm] = useState(initial?.heightCm?.toString() ?? "");
   const [weightKg, setWeightKg] = useState(initial?.weightKg?.toString() ?? "");

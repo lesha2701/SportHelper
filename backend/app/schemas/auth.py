@@ -86,6 +86,7 @@ class MessageOut(BaseModel):
 
 class VerifyEmailIn(BaseModel):
     token: str = Field(max_length=512)
+    email: str | None = Field(default=None, max_length=320)
     # The password the account was registered with: confirming the address must
     # also prove you are the person who registered it (see routes/auth.py).
     password: str = Field(max_length=2048)
