@@ -461,6 +461,10 @@ function MainContent({
         }}
         onOpen={(notification) => {
           setUnreadNotifications((prev) => Math.max(0, prev - (notification.readAt ? 0 : 1)));
+          if (notification.category === "coach_application_admin" && authState.status === "ready" && authState.user.isAdmin) {
+            navigate("/admin/coaches");
+            return;
+          }
           const target = isVisibleNotification(notification) ? notificationToOverlay(notification.category, notification.entityId) : null;
           setOverlay(target ? { ...target, backTo: { kind: "notifications" } } : null);
         }}

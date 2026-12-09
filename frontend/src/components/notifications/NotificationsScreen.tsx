@@ -23,6 +23,7 @@ const CATEGORY_ICON: Record<NotificationCategory, IconName> = {
   payment_update: "wallet",
   earning_update: "wallet",
   withdrawal_update: "wallet",
+  coach_application_admin: "shield",
   finance_admin: "shield",
   chat_booking: "message",
   chat_team: "message",

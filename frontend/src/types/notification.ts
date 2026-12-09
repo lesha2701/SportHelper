@@ -11,6 +11,7 @@ export type NotificationCategory =
   | "payment_update"
   | "earning_update"
   | "withdrawal_update"
+  | "coach_application_admin"
   | "finance_admin"
   | "chat_booking"
   | "chat_team"
@@ -34,6 +35,7 @@ export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> 
   payment_update: "Статус оплаты тренировок",
   earning_update: "Поступления на баланс (для тренера)",
   withdrawal_update: "Статус заявок на вывод (для тренера)",
+  coach_application_admin: "Заявки тренеров на проверку (для администратора)",
   finance_admin: "Финансовые события (для администратора)",
   chat_booking: "Сообщения в чате личной тренировки",
   chat_team: "Сообщения в чате команды",
