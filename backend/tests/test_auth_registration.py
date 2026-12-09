@@ -277,7 +277,7 @@ def test_verification_email_contains_the_site_link_and_no_password(client) -> No
 
     mail = mails_to(client, "alice@example.com")[0]
     assert "Код подтверждения:" in mail.text
-    assert len(link_token(mail)) == 8 and link_token(mail).isdigit()
+    assert len(link_token(mail)) >= 32  # Secure fallback link, separate from the six-digit code.
     assert mail.text.count("http://localhost:5173/verify-email?token=") == 1
     assert PASSWORD not in mail.text and mail.html is not None and PASSWORD not in mail.html
 
@@ -305,3 +305,95 @@ def test_a_hostile_next_is_never_put_into_the_email(client, hostile) -> None:
 
 def test_an_oversized_next_is_rejected_outright(client) -> None:
     assert register(client, next="/" + "x" * 600).status_code == 422
+
+
+def registration_code(client, email="alice@example.com"):
+    import re
+    match = re.search(r"Код подтверждения: ([0-9]{6})\.", mails_to(client, email)[-1].text)
+    assert match
+    return match.group(1)
+
+
+def test_six_digit_code_preserves_leading_zeroes_and_confirms_once(client, monkeypatch):
+    monkeypatch.setattr("secrets.randbelow", lambda maximum: 42)
+    register(client)
+    code = registration_code(client)
+    assert code == "000042"
+    payload = {"email": " ALICE@EXAMPLE.COM ", "token": code, "password": PASSWORD}
+    assert client.post("/api/auth/verify-email", json=payload).status_code == 200
+    assert client.post("/api/auth/verify-email", json=payload).status_code == 400
+    # The fallback link cannot create another session after the code was used.
+    assert client.post("/api/auth/verify-email", json={
+        "token": link_token(client.outbox[-1]), "password": PASSWORD,
+    }).status_code == 400
+
+
+def test_same_code_for_two_mailboxes_does_not_confirm_the_other_account(client, monkeypatch):
+    monkeypatch.setattr("secrets.randbelow", lambda maximum: 42)
+    register(client, email="a@example.com")
+    register(client, email="b@example.com")
+    code = registration_code(client, "a@example.com")
+    assert registration_code(client, "b@example.com") == code
+    assert client.post("/api/auth/verify-email", json={"token": code, "password": PASSWORD}).status_code == 400
+    assert client.post("/api/auth/verify-email", json={
+        "token": code, "email": "a@example.com", "password": PASSWORD,
+    }).status_code == 200
+    assert client.auth_store.find_by_email("b@example.com")["email_verified_at"] is None
+    assert client.post("/api/auth/verify-email", json={
+        "token": code, "email": "b@example.com", "password": PASSWORD,
+    }).status_code == 200
+
+
+def test_code_attempt_limit_is_per_mailbox_not_guessed_code(client, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setenv("AUTH_RATE_LIMIT_ENABLED", "true")
+    get_settings.cache_clear()
+    register(client)
+    correct = registration_code(client)
+    for number in range(8):
+        wrong = f"{number:06d}"
+        if wrong == correct:
+            wrong = "999999"
+        assert client.post("/api/auth/verify-email", json={
+            "token": wrong, "email": "alice@example.com", "password": PASSWORD,
+        }).status_code == 400
+    assert client.post("/api/auth/verify-email", json={
+        "token": correct, "email": "alice@example.com", "password": PASSWORD,
+    }).status_code == 429
+
+
+def test_resend_invalidates_the_previous_code_and_link(client):
+    register(client)
+    code, link = registration_code(client), link_token(client.outbox[-1])
+    client.post("/api/auth/resend-verification", json={"email": "alice@example.com"})
+    # Inspect the old scoped record as well as trying the old long link.
+    from app.security.tokens import email_code_hash
+    from app.config import get_settings
+    old_hash = email_code_hash("alice@example.com", code, get_settings().jwt_secret)
+    assert all(t["used_at"] is not None for t in client.auth_store.tokens if t["token_hash"] == old_hash)
+    assert client.post("/api/auth/verify-email", json={"token": link, "password": PASSWORD}).status_code == 400
+    assert client.post("/api/auth/verify-email", json={
+        "token": registration_code(client), "email": "alice@example.com", "password": PASSWORD,
+    }).status_code == 200
+
+
+def test_expired_six_digit_code_is_refused(client):
+    register(client)
+    code = registration_code(client)
+    for token in client.auth_store.tokens:
+        token["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
+    assert client.post("/api/auth/verify-email", json={
+        "token": code, "email": "alice@example.com", "password": PASSWORD,
+    }).status_code == 400
+
+
+def test_code_cannot_be_used_with_another_email_or_as_a_reset_link(client):
+    register(client)
+    code = registration_code(client)
+    assert client.post("/api/auth/verify-email", json={
+        "token": code, "email": "other@example.com", "password": PASSWORD,
+    }).status_code == 400
+    assert client.post("/api/auth/verify-email/inspect", json={"token": code}).json()["valid"] is False
+    assert client.post("/api/auth/verify-email/set-password", json={
+        "token": code, "password": "another quiet harbour", "password_confirm": "another quiet harbour",
+    }).status_code == 400

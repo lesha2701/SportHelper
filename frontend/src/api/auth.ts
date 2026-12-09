@@ -109,12 +109,12 @@ function mapVerified(dto: VerifyDto): VerifyResult {
 
 /** Confirms the address. The password is the one the account was registered
  * with: a click on the link alone never activates a password someone else chose. */
-export async function verifyEmail(token: string, password: string): Promise<VerifyResult> {
+export async function verifyEmail(token: string, password: string, email?: string): Promise<VerifyResult> {
   return mapVerified(
     await apiRequest<VerifyDto>("/api/auth/verify-email", {
       method: "POST",
       ...QUIET,
-      body: { token, password },
+      body: { token, password, ...(email ? { email } : {}) },
     }),
   );
 }

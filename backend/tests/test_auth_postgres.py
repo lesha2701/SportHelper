@@ -890,3 +890,20 @@ async def test_migrations_on_a_large_production_sized_users_table_are_fast_and_n
         assert elapsed < 20, f"migrations took {elapsed:.1f}s on 300k users"
     finally:
         await conn.close()
+
+
+@pytest.mark.parametrize("confirm_by_code", [True, False])
+def test_registration_code_and_fallback_link_are_scoped_and_single_use_in_sql(live_client, confirm_by_code):
+    import re
+    from tests.auth_helpers import PASSWORD, link_token, register
+    client = live_client
+    assert register(client).status_code == 201
+    mail = client.outbox[-1]
+    code = re.search(r"Код подтверждения: ([0-9]{6})\.", mail.text).group(1)
+    code_payload = {"token": code, "email": "alice@example.com", "password": PASSWORD}
+    link_payload = {"token": link_token(mail), "password": PASSWORD}
+    assert client.post("/api/auth/verify-email", json={**code_payload, "email": "other@example.com"}).status_code == 400
+    first, sibling = (code_payload, link_payload) if confirm_by_code else (link_payload, code_payload)
+    assert client.post("/api/auth/verify-email", json=first).status_code == 200
+    assert client.post("/api/auth/verify-email", json=first).status_code == 400
+    assert client.post("/api/auth/verify-email", json=sibling).status_code == 400

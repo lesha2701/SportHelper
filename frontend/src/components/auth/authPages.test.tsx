@@ -162,6 +162,13 @@ describe("registration form", () => {
     expect(screen.getByText("Подтвердите статус самозанятого.")).toBeTruthy();
   });
 
+  it("preselects the coach role when coming from the public coach invitation", () => {
+    at("/register?role=coach");
+    render(<RegisterPage />);
+    expect((screen.getByRole("radio", { name: /Я тренер/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText("Проверка тренера")).toBeTruthy();
+  });
+
   it("confirms a coach's email with the mailed code without asking for the password again", async () => {
     api.register.mockResolvedValue({ email: "alice@example.com" });
     api.verifyEmail.mockResolvedValue({ email: "alice@example.com", session: { user, csrfToken: "csrf" } });
@@ -174,10 +181,10 @@ describe("registration form", () => {
     await screen.findByText("Проверьте почту");
 
     expect(screen.queryByLabelText("Пароль")).toBeNull();
-    type("Код из письма", "12345678");
+    type("Код из письма", "123456");
     click("Подтвердить почту");
 
-    await waitFor(() => expect(api.verifyEmail).toHaveBeenCalledWith("12345678", STRONG));
+    await waitFor(() => expect(api.verifyEmail).toHaveBeenCalledWith("123456", STRONG, "alice@example.com"));
     expect(signIn).toHaveBeenCalled();
   });
 
@@ -193,10 +200,10 @@ describe("registration form", () => {
 
     expect(screen.queryByLabelText("Пароль")).toBeNull();
     expect(screen.queryByRole("link", { name: "Я подтвердил — войти" })).toBeNull();
-    type("Код из письма", "12345678");
+    type("Код из письма", "123456");
     click("Подтвердить почту");
 
-    await waitFor(() => expect(api.verifyEmail).toHaveBeenCalledWith("12345678", STRONG));
+    await waitFor(() => expect(api.verifyEmail).toHaveBeenCalledWith("123456", STRONG, "alice@example.com"));
     expect(signIn).toHaveBeenCalled();
   });
 

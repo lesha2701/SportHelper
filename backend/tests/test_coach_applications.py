@@ -86,12 +86,13 @@ def test_verified_candidate_has_only_application_and_account_access(client):
 
 def test_coach_email_code_still_requires_the_registration_password(client):
     assert register(client, role='coach').status_code == 201
-    code = link_token(client.outbox[-1])
-    assert len(code) == 8 and code.isdigit()
+    import re
+    code = re.search(r'Код подтверждения: (\d{6})\.', client.outbox[-1].text).group(1)
+    assert len(code) == 6 and code.isdigit()
     assert code in client.outbox[-1].text
-    denied = client.post('/api/auth/verify-email', json={'token': code, 'password': 'wrong password'})
+    denied = client.post('/api/auth/verify-email', json={'token': code, 'email': 'alice@example.com', 'password': 'wrong password'})
     assert denied.status_code == 403
-    assert client.post('/api/auth/verify-email', json={'token': code, 'password': PASSWORD}).status_code == 200
+    assert client.post('/api/auth/verify-email', json={'token': code, 'email': 'alice@example.com', 'password': PASSWORD}).status_code == 200
 
 
 def test_player_registration_is_unchanged(client):

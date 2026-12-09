@@ -71,7 +71,7 @@ from app.schemas.user import UserOut
 from app.security import passwords, totp
 from app.security.client import describe_device
 from app.security.sessions import clear_session_cookie, session_expiry, set_session_cookie, start_session
-from app.security.tokens import csrf_token_for, generate_token, hash_token
+from app.security.tokens import csrf_token_for, email_code_hash, generate_token, hash_token
 from app.services import accounts as svc
 from app.services import admin_audit
 from app.services import claim as claim_service
@@ -272,8 +272,16 @@ async def _mobile_sign_in_after_verification(
 
 async def _confirm_email(payload: VerifyEmailIn, request: Request, conn: asyncpg.Connection, settings: Settings) -> dict:
     """Spends an email-confirmation link for someone who knows the registration password; returns the user."""
-    token_hash = hash_token(payload.token)
     await svc.enforce_rate_limit(request, conn, settings, "verify-ip", svc.ip_of(request, settings), limit=30, window_seconds=3600)
+    if len(payload.token) == 6 and payload.token.isascii() and payload.token.isdigit():
+        email = svc.try_normalize_email(payload.email or "")
+        if email is None:
+            raise APIError("Укажите email, на который отправлен код.", code="invalid_token", status_code=400)
+        # Cap all guesses for a mailbox, rather than resetting the limit for each guessed code.
+        await svc.enforce_rate_limit(request, conn, settings, "verify-email-code", email, limit=8, window_seconds=900)
+        token_hash = email_code_hash(email, payload.token, settings.jwt_secret)
+    else:
+        token_hash = hash_token(payload.token)
     # Guessing the registration password for a link you hold buys nothing, but cap it anyway.
     await svc.enforce_rate_limit(request, conn, settings, "verify-token", token_hash[:24], limit=8, window_seconds=3600)
     pending = await tokens_repo.peek(conn, token_hash, "email_verify")

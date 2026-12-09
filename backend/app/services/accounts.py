@@ -16,7 +16,7 @@ from app.repositories import auth_tokens as tokens_repo
 from app.repositories import rate_limits as rate_limits_repo
 from app.security import passwords
 from app.security.client import rate_limit_key
-from app.security.tokens import generate_token, hash_token
+from app.security.tokens import email_code_hash, generate_token, hash_token
 from app.services import email as email_service
 from app.services import email_templates as templates
 
@@ -162,21 +162,21 @@ async def send_verification(
     next_path: str | None = None,
     code_for_registration: bool = False,
 ) -> None:
+    # Keep a high-entropy fallback link for closed tabs and existing mobile clients.
+    token = await issue_token(
+        conn, user_id=user["id"], purpose="email_verify",
+        ttl=timedelta(hours=settings.email_verify_ttl_hours), new_email=email,
+    )
+    code = None
     if code_for_registration:
-        # An eight-digit code is entered in the same registration tab. The
-        # password chosen in that tab is still required by the API, protecting
-        # against registration of somebody else's address.
         import secrets
-        token = f"{secrets.randbelow(100_000_000):08d}"
-        await tokens_repo.create(conn, user_id=user["id"], purpose="email_verify",
-                                 token_hash=hash_token(token),
-                                 expires_at=datetime.now(timezone.utc) + timedelta(hours=settings.email_verify_ttl_hours),
-                                 new_email=email)
-    else:
-        token = await issue_token(
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        await tokens_repo.create(
             conn, user_id=user["id"], purpose="email_verify",
-            ttl=timedelta(hours=settings.email_verify_ttl_hours), new_email=email,
+            token_hash=email_code_hash(email, code, settings.jwt_secret),
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=15),
+            new_email=email, supersede=False,
         )
     queue_email(
-        background, templates.verification_email(settings, email, user["first_name"], token, next_path, code_for_registration), settings
+        background, templates.verification_email(settings, email, user["first_name"], token, next_path, code), settings
     )

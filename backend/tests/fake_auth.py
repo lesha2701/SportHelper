@@ -388,6 +388,9 @@ def install(monkeypatch: pytest.MonkeyPatch, store: FakeAuthStore) -> None:
         if other is not None and other["id"] != t["user_id"]:
             return "email_taken", None
         t["used_at"] = _now()
+        for sibling in store.tokens:
+            if sibling["user_id"] == t["user_id"] and sibling["purpose"] == "email_verify":
+                sibling["used_at"] = _now()
         record = store.users[t["user_id"]]
         record.update(email=t["new_email"], email_verified_at=_now(), failed_login_count=0, locked_until=None)
         if new_password_hash is not None:

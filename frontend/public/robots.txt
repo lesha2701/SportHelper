@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-email
+Disallow: /reset-password
+Disallow: /forgot-password
+Disallow: /confirm-email-change
+Disallow: /claim
+Disallow: /payments/
+
+Sitemap: https://sportarenaglobal.ru/sitemap.xml

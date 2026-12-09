@@ -33918,6 +33918,18 @@
             "maxLength": 512,
             "title": "Token"
           },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
           "password": {
             "type": "string",
             "maxLength": 2048,

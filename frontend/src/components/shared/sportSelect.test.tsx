@@ -6,6 +6,9 @@ import { CoachProfileForm } from "../profile/CoachProfileForm";
 import { PlayerProfileForm } from "../profile/PlayerProfileForm";
 import { SportSelect } from "./SportSelect";
 
+vi.mock("../../context/AuthContext", () => ({
+  useAuth: () => ({ state: { status: "ready", user: { firstName: "Анна", lastName: null } } }),
+}));
 vi.mock("../../api/sports", () => ({ listSports: async () => ["Плавание", "ОФП"] }));
 
 afterEach(cleanup);

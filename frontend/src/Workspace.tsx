@@ -1,3 +1,4 @@
+import { FirstStepsCard } from "./components/welcome/FirstStepsCard";
 import { HeadingActionVisibility } from "./hooks/useHeadingAction";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ProfileProvider, useProfile } from "./context/ProfileContext";
@@ -326,7 +327,8 @@ function MainContent({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  let sideUser: SideNavUser = { name: "…", sub: "", photoUrl: myPhotoUrl, avatar: myAvatar, initial: "?" };
+  const accountName = authState.status === "ready" ? [authState.user.firstName, authState.user.lastName].filter(Boolean).join(" ") : "…";
+  let sideUser: SideNavUser = { name: accountName, sub: authState.status === "ready" && authState.user.preferredRole === "coach" ? "Тренер" : "Игрок", photoUrl: myPhotoUrl, avatar: myAvatar, initial: initialOf(accountName) };
   if (state.status === "ready") {
     const mode = state.data.activeMode ?? (state.data.player ? "player" : "coach");
     if (mode === "player" && state.data.player) {
@@ -336,16 +338,7 @@ function MainContent({
     }
   }
 
-  // A brand-new user (no player or coach profile yet) should land on
-  // Онбординг (via the Профиль tab), not a dashboard full of zeros —
-  // this only fires once, when the profile finishes loading empty;
-  // it never overrides navigation after that.
-  useEffect(() => {
-    if (state.status === "ready" && !state.data.player && !state.data.coach && !marketplaceIntent) {
-      setPlayerTab("profile");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
+  // First steps are shown on the dashboard. Profile creation is an action, not a forced detour.
 
   const [overlay, setOverlay] = useState<Overlay>(startsFromLink ? null : (savedView.overlay && (TEAM_FEATURES_VISIBLE || !["team", "match-detail", "task-detail"].includes(savedView.overlay.kind)) ? savedView.overlay : null));
   useEffect(() => {
@@ -640,8 +633,13 @@ function MainContent({
         }
       >
         {blogContent ?? overlayContent ?? (
+          <Fragment key={tabResetKey}>
+          {coachTab === "dashboard" && <FirstStepsCard token={token} role="coach" hasProfile={!!state.data.coach}
+            onOpenProfile={() => setCoachTab("profile")}
+            onOpenSettings={() => { setCoachTab("profile"); setProfileSettingsRequested(true); }}
+            onCreateTraining={onCreateTraining}
+            onMarketplaceAction={() => { setMarketplaceCoachId(null); setMarketplaceStart({ coachUserId: null, listingId: null, bookListingId: null, createListing: true }); setCoachTab("coaches"); }} />}
           <CoachTabContent
-            key={tabResetKey}
             initialCoachUserId={marketplaceCoachId}
             marketplaceStart={marketplaceStart}
             profileSport={state.data.coach?.sport}
@@ -663,6 +661,7 @@ function MainContent({
             onProfileSettingsOpened={clearProfileSettingsRequest}
             headingRequest={headingRequest}
           />
+          </Fragment>
         )}
       </AppShell>
       </HeadingActionVisibility.Provider>
@@ -713,6 +712,11 @@ function MainContent({
     >
       {blogContent ?? overlayContent ?? (
         <Fragment key={tabResetKey}>
+          {playerTab === "dashboard" && myUserId && <FirstStepsCard token={token} role="player" hasProfile={state.status === "ready" && !!state.data.player}
+            onOpenProfile={() => setPlayerTab("profile")}
+            onOpenSettings={() => { setPlayerTab("profile"); setProfileSettingsRequested(true); }}
+            onCreateTraining={onCreateTraining}
+            onMarketplaceAction={() => { setMarketplaceCoachId(null); setMarketplaceStart(null); setPlayerTab("coaches"); }} />}
           {playerTab === "dashboard" && myUserId && (
             <DashboardScreen
               token={token}

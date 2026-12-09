@@ -12,7 +12,6 @@ vi.mock("./api/coachListings", () => ({ listListings: vi.fn(() => Promise.resolv
 vi.mock("./Workspace", () => ({
   Workspace: () => <div>SIGNED-IN APP {window.location.pathname + window.location.search}</div>,
 }));
-vi.mock("./components/welcome/OnboardingGate", () => ({ OnboardingGate: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("./components/coaches/CoachMarketplaceScreen", () => ({
   CoachMarketplaceScreen: (props: { guest?: boolean; initialListingId?: string | null }) => (
     <div>CATALOGUE guest={String(props.guest)} listing={props.initialListingId ?? "-"}</div>
@@ -41,6 +40,13 @@ function asUser() {
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
+
+it("opens the app immediately for a new account without an obligatory welcome dialog", async () => {
+  api.fetchMe.mockResolvedValue({ user: { ...alice, completedOnboardingVersion: 0, currentOnboardingVersion: 1 }, csrfToken: "csrf" });
+  open("/");
+  expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
 
 describe("a visitor without an account", () => {
   beforeEach(asGuest);

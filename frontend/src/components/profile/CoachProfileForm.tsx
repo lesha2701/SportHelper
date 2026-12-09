@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../api/client";
 import type { CoachProfile, CoachProfileInput } from "../../types/profile";
 import { SportSelect } from "../shared/SportSelect";
@@ -12,7 +13,11 @@ interface CoachProfileFormProps {
 }
 
 export function CoachProfileForm({ initial, onSubmit, onCancel }: CoachProfileFormProps) {
-  const [fullName, setFullName] = useState(initial?.fullName ?? "");
+  const { state: auth } = useAuth();
+  const accountName = auth.status === "ready"
+    ? [auth.user.firstName, auth.user.lastName].filter(Boolean).join(" ")
+    : "";
+  const [fullName, setFullName] = useState(initial?.fullName ?? accountName);
   const [sport, setSport] = useState(initial?.sport ?? "");
   const [experienceYears, setExperienceYears] = useState(initial?.experienceYears?.toString() ?? "");
   const [specialization, setSpecialization] = useState(initial?.specialization ?? "");
