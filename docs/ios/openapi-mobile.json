@@ -21840,6 +21840,7 @@
               "earning_update",
               "withdrawal_update",
               "finance_admin",
+              "coach_application_admin",
               "chat_booking",
               "chat_team",
               "match_offer",

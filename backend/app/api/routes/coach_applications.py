@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 from urllib.parse import quote
 import asyncpg
 from fastapi import APIRouter, Depends, UploadFile, File, Form, BackgroundTasks
@@ -12,7 +12,7 @@ from app.config import Settings
 from app.core.exceptions import APIError, NotFoundError
 from app.repositories import coach_applications as repo
 from app.schemas.coach_application import ApplicationOut, DecisionIn
-from app.services import admin_audit, coach_application as service
+from app.services import admin_audit, coach_application as service, coach_application_notifications
 from app.services.email import OutgoingEmail, send_email
 
 router = APIRouter(prefix='/api/coach-applications', tags=['coach-applications'])
@@ -37,6 +37,7 @@ async def mine(response: Response, ctx: AuthContext = Depends(get_auth_context),
 async def resubmit(
     response: Response, details: str = Form(...), documents: list[UploadFile] = File(default_factory=list),
     ctx: AuthContext = Depends(get_auth_context), conn: asyncpg.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings_dep),
 ):
     parsed = service.parse_details(details)
     files = await service.read_documents(documents, require_one=False)
@@ -54,6 +55,7 @@ async def resubmit(
         await conn.execute('UPDATE coach_applications SET sport=$2,qualification=$3,experience=$4,about=$5,links=$6,inn=$7,self_employed_confirmed=$8,status=\'pending\',admin_note=NULL,resubmit_after=NULL,decided_by=NULL,decided_at=NULL,updated_at=now() WHERE id=$1', row['id'], parsed.sport, parsed.qualification, parsed.experience, parsed.about, parsed.links, parsed.inn, parsed.self_employed_confirmed)
         await repo.add_documents(conn, row['id'], files)
         await repo.record(conn, row['id'], ctx.user['id'], 'resubmitted')
+        await coach_application_notifications.schedule_review(conn, ctx.user, settings, submission=str(uuid4()))
     return await mine(response, ctx, conn)
 
 @router.get('/documents/{document_id}')

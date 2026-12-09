@@ -298,3 +298,14 @@ async def complete_onboarding(
         version,
     )
     return dict(row) if row else None
+
+
+async def list_review_admin_ids(conn: asyncpg.Connection, emails: list[str]) -> list[UUID]:
+    """Current verified administrators, excluding deleted or effectively banned users."""
+    rows = await conn.fetch(
+        "SELECT id FROM users WHERE lower(email) = ANY($1::text[]) "
+        "AND email_verified_at IS NOT NULL AND deleted_at IS NULL "
+        "AND NOT (is_banned AND (banned_until IS NULL OR banned_until > now()))",
+        emails,
+    )
+    return [row["id"] for row in rows]

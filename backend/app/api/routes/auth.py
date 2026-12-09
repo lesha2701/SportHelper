@@ -73,6 +73,7 @@ from app.security.client import describe_device
 from app.security.sessions import clear_session_cookie, session_expiry, set_session_cookie, start_session
 from app.security.tokens import csrf_token_for, email_code_hash, generate_token, hash_token
 from app.services import accounts as svc
+from app.services import coach_application_notifications
 from app.services import admin_audit
 from app.services import claim as claim_service
 from app.services import identities as identities_service
@@ -270,6 +271,15 @@ async def _mobile_sign_in_after_verification(
     return MobileAuthOut(**user, access_token=token, expires_at=session.get("expires_at") or session_expiry(settings))
 
 
+async def _verify_email_and_queue_review(conn, token_hash, settings, new_password_hash=None):
+    # The mailbox confirmation and admin outbox event commit together, for every verification path.
+    async with legal_repo.atomic(conn):
+        status, user = await accounts_repo.verify_email(conn, token_hash, new_password_hash)
+        if status == "ok" and user is not None:
+            await coach_application_notifications.schedule_review(conn, user, settings)
+        return status, user
+
+
 async def _confirm_email(payload: VerifyEmailIn, request: Request, conn: asyncpg.Connection, settings: Settings) -> dict:
     """Spends an email-confirmation link for someone who knows the registration password; returns the user."""
     await svc.enforce_rate_limit(request, conn, settings, "verify-ip", svc.ip_of(request, settings), limit=30, window_seconds=3600)
@@ -296,7 +306,7 @@ async def _confirm_email(payload: VerifyEmailIn, request: Request, conn: asyncpg
             status_code=403,
             field="password",
         )
-    status, user = await accounts_repo.verify_email(conn, token_hash)
+    status, user = await _verify_email_and_queue_review(conn, token_hash, settings)
     if status == "email_taken":
         raise ConflictError("Этот email уже привязан к другому аккаунту.", code="email_taken")
     if status != "ok" or user is None:
@@ -356,7 +366,7 @@ async def verify_email_with_new_password(
         first_name=owner["first_name"],
         last_name=owner.get("last_name"),
     )
-    status, user = await accounts_repo.verify_email(conn, token_hash, await svc.hash_in_thread(payload.password, settings))
+    status, user = await _verify_email_and_queue_review(conn, token_hash, settings, await svc.hash_in_thread(payload.password, settings))
     if status == "email_taken":
         raise ConflictError("Этот email уже привязан к другому аккаунту.", code="email_taken")
     if status != "ok" or user is None:

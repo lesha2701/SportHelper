@@ -25,6 +25,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from app.bot.deeplink import build_site_url
 from app.config import Settings
+from app.services.coach_application_notifications import CATEGORY as REVIEW_CATEGORY, is_review_admin
 from app.integrations.yandex_disk import YandexDiskClient, YandexDiskError
 from app.repositories import admin_users as admin_users_repo
 from app.repositories import auth_tokens as auth_tokens_repo
@@ -52,6 +53,7 @@ logger = logging.getLogger("teamflow.background")
 # a player paid. Best effort and once only - a mail problem never blocks, delays or repeats anything.
 EMAILED_CATEGORIES = frozenset({"payment_update", "earning_update", "withdrawal_update", "finance_admin"})
 NOTIFICATION_LINK_LABELS = {
+    REVIEW_CATEGORY: "Проверить заявки тренеров",
     "booking_requested": "Открыть заявку",
     "booking_decided": "Открыть запись",
     "training_reminder": "Открыть тренировку",
@@ -60,6 +62,14 @@ NOTIFICATION_LINK_LABELS = {
 
 def _notification_link_label(category: str) -> str:
     return NOTIFICATION_LINK_LABELS.get(category, "Открыть в SportArena")
+
+
+def _notification_url(notification: dict, settings: Settings) -> str:
+    if notification["category"] == REVIEW_CATEGORY:
+        return build_site_url(settings.app_base_url, {}, path="/admin/coaches")
+    return build_site_url(settings.app_base_url, {
+        "open": notification["category"], "id": str(notification["entity_id"])
+    })
 
 
 async def _email_copy(user: dict, notification: dict, settings: Settings) -> None:
@@ -86,6 +96,10 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
             await notifications_repo.mark_cancelled(conn, notification["id"])
             continue
 
+        if notification["category"] == REVIEW_CATEGORY and not is_review_admin(user, settings):
+            await notifications_repo.mark_cancelled(conn, notification["id"])
+            continue
+
         # Courtesy copies belong to the event, not to each Telegram delivery attempt.
         # A retry must never send the same e-mail or phone push again.
         if notification["attempts"] == 0:
@@ -105,9 +119,7 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
         text = f"<b>{html.escape(notification['title'])}</b>\n{html.escape(notification['body'])}"
         keyboard = None
         if settings.app_base_url:
-            url = build_site_url(
-                settings.app_base_url, {"open": notification["category"], "id": str(notification["entity_id"])}
-            )
+            url = _notification_url(notification, settings)
             keyboard = InlineKeyboardMarkup(
                 inline_keyboard=[[InlineKeyboardButton(text=_notification_link_label(notification["category"]), url=url)]]
             )
@@ -142,12 +154,15 @@ async def send_due_vk_notifications(conn: asyncpg.Connection, settings: Settings
                 or not await notifications_repo.is_enabled(conn, delivery["user_id"], delivery["category"])):
             await vk_repo.mark_final(conn, notification_id, "cancelled")
             continue
+        if delivery["category"] == REVIEW_CATEGORY and not is_review_admin(
+            await users_repo.get_by_id(conn, delivery["user_id"]), settings
+        ):
+            await vk_repo.mark_final(conn, notification_id, "cancelled")
+            continue
         message = f'{delivery["title"]}\n\n{delivery["body"]}'
         keyboard = None
         if settings.app_base_url:
-            url = build_site_url(settings.app_base_url, {
-                "open": delivery["category"], "id": str(delivery["entity_id"])
-            })
+            url = _notification_url(delivery, settings)
             keyboard = {
                 "inline": True,
                 "buttons": [[{

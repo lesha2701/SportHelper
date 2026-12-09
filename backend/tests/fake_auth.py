@@ -315,6 +315,12 @@ def install(monkeypatch: pytest.MonkeyPatch, store: FakeAuthStore) -> None:
                      "purge_expired": s_purge}.items():
         monkeypatch.setattr(sessions, name, fn)
 
+    async def list_review_admin_ids(conn, emails):
+        return [u["id"] for u in store.users.values()
+                if u.get("email", "") in emails and u.get("email_verified_at")
+                and not u.get("is_banned") and u.get("deleted_at") is None]
+    monkeypatch.setattr(users, "list_review_admin_ids", list_review_admin_ids)
+
     # ---- one-time tokens -----------------------------------------------------
     async def t_create(conn, *, user_id, purpose, token_hash, expires_at, new_email=None, supersede=True):
         if supersede:
