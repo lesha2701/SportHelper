@@ -50,8 +50,11 @@ export function WeekOverview({
   if (!isPhone) {
     return (
       <>
-        <div className={styles.cardHeader}>
+        <div className={`${styles.cardHeader} ${styles.weekHeader}`}>
           <h3 className={styles.cardTitle}>Эта неделя</h3>
+          <button type="button" className={styles.weekCalendarLink} onClick={() => navigateApp({ kind: "tab", tab: "calendar" })}>
+            Открыть календарь <Icon name="chevron-right" size={14} />
+          </button>
         </div>
         <div className={styles.weekGrid}>
           {weekDays.map((d) => {
@@ -74,6 +77,7 @@ export function WeekOverview({
             );
           })}
         </div>
+        {!weekDays.some(day => eventsByDay.has(toIso(day))) && <p className={styles.weekEmpty}>На этой неделе пока нет занятий. Добавьте тренировку в календарь или запишитесь к тренеру.</p>}
       </>
     );
   }

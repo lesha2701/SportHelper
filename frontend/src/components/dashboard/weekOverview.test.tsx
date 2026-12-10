@@ -39,7 +39,8 @@ describe("«Эта неделя» on the home tab", () => {
 
     expect(screen.getByText("Эта неделя")).not.toBeNull();
     expect(screen.getAllByText("Пн").length).toBe(1);
-    expect(screen.queryByRole("button", { name: "Открыть календарь" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Открыть календарь" }));
+    expect(navigateApp).toHaveBeenCalledWith({ kind: "tab", tab: "calendar" });
   });
 
   it("on a phone shows just what today holds and a button into the calendar", () => {
@@ -80,4 +81,21 @@ describe("what counts as coming up", () => {
     expect(screen.queryByText(/Уже проведена/)).toBeNull();
     expect(screen.getByText(/Ещё впереди/)).not.toBeNull();
   });
+});
+
+
+it("explains an empty desktop week even when there are events in the following week", () => {
+  setPhone(false);
+  render(<WeekOverview weekDays={weekDays} events={[event("later", "2026-10-15", "10:00:00", "Следующая неделя")]} today={TODAY} onOpenEvent={() => {}} />);
+  expect(screen.getByText(/На этой неделе пока нет занятий/)).toBeTruthy();
+  expect(screen.queryByText("Следующая неделя")).toBeNull();
+});
+it("opens an actual desktop week event and hides the empty hint", () => {
+  setPhone(false);
+  const onOpen = vi.fn();
+  const training = event("actual", TODAY, "10:00:00", "Занятие с тренером");
+  render(<WeekOverview weekDays={weekDays} events={[training]} today={TODAY} onOpenEvent={onOpen} />);
+  expect(screen.queryByText(/На этой неделе пока нет занятий/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Занятие с тренером/ }));
+  expect(onOpen).toHaveBeenCalledWith(training);
 });

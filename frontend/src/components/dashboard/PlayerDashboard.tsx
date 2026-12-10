@@ -196,7 +196,7 @@ export function PlayerDashboard({
           {TEAM_FEATURES_VISIBLE && <StatTile value={stats.tasksOverdue} label="Просрочено" />}
         </div>
 
-        <div className={`${styles.card} ${styles.span8}`}>
+        <div className={`${styles.card} ${TEAM_FEATURES_VISIBLE ? styles.span8 : styles.span12}`}>
           <WeekOverview weekDays={weekDays} events={events} today={today} onOpenEvent={onOpenEvent} />
         </div>
 
