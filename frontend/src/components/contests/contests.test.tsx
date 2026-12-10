@@ -18,7 +18,9 @@ const auth = vi.hoisted(
 );
 vi.mock("../../context/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("../public/PublicShell", () => ({
-  PublicShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  PublicShell: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="public-shell">{children}</div>
+  ),
 }));
 vi.mock("../../api/contests", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/contests")>()),
@@ -164,4 +166,25 @@ it("sends a private winner message and renders text without interpreting HTML", 
   fireEvent.click(screen.getByRole("button", { name: "Отправить сообщение" }));
   expect(await screen.findByText("<script>hello</script>")).toBeTruthy();
   expect(document.querySelector("script")).toBeNull();
+});
+
+it("renders an embedded contest without another public header or duplicate banner CTA", async () => {
+  render(<ContestPage id={sample.id} embedded />);
+  await screen.findByRole("heading", {
+    name: "Твой прогресс — твой шанс на приз",
+  });
+  expect(screen.queryByTestId("public-shell")).toBeNull();
+  expect(screen.queryByRole("link", { name: /Ежемесячный вызов/ })).toBeNull();
+  expect(screen.queryByText("Рейтинг и призы")).toBeNull();
+  expect(screen.getByRole("link", { name: /Назад/ }).getAttribute("href")).toBe(
+    "/",
+  );
+});
+it("the standalone public page also has no link or button leading to itself", async () => {
+  render(<ContestPage id={sample.id} />);
+  await screen.findByRole("heading", {
+    name: "Твой прогресс — твой шанс на приз",
+  });
+  expect(screen.getByTestId("public-shell")).toBeTruthy();
+  expect(screen.queryByText("Рейтинг и призы")).toBeNull();
 });

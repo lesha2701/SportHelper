@@ -70,7 +70,7 @@ function Routes() {
     return <StateScreen kind="error" title="Нет связи с сервером" description={state.message} onRetry={retry} />;
   }
 
-  if (path === "/contests" || /^\/contests\/[0-9a-f-]{36}$/i.test(path)) return <Suspense fallback={<StateScreen kind="loading" title="Загружаем конкурс…" />}><ContestPage id={path.split("/")[2]} /></Suspense>;
+  const contestPath = path === "/contests" || /^\/contests\/[0-9a-f-]{36}$/i.test(path) ? path : null;
 
   const open = openPage(path);
   if (open) return <>{open}</>;
@@ -101,11 +101,12 @@ function Routes() {
         </Suspense>
       );
     }
-    if (path !== "/" && !blogPath) return <Redirect to="/" />;
-    return <Workspace key={path === "/" && APP_INTENT_PARAMS.some((key) => params.has(key)) ? search : "workspace"} token={state.token} blogPath={blogPath} />;
+    if (path !== "/" && !blogPath && !contestPath) return <Redirect to="/" />;
+    return <Workspace key={path === "/" && APP_INTENT_PARAMS.some((key) => params.has(key)) ? search : "workspace"} token={state.token} blogPath={blogPath} contestPath={contestPath} />;
   }
 
   // Guest.
+  if (contestPath) return <Suspense fallback={<StateScreen kind="loading" title="Загружаем конкурс…" />}><ContestPage id={contestPath.split("/")[2]} /></Suspense>;
   if (blogPath) return <BlogApp path={blogPath} />;
   if (path === "/payments/return") return <Redirect to={loginUrl(`${path}${search}`)} />; // sign in, then come straight back to the result
   switch (path) {

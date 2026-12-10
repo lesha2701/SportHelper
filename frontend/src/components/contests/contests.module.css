@@ -502,3 +502,14 @@
     transform: translateX(4px);
   }
 }
+
+.embeddedPage {
+  max-width: none;
+  padding: 0 0 32px;
+}
+.participation > p {
+  margin: 0 0 20px;
+}
+.participation .primary {
+  margin-top: 8px;
+}

@@ -138,6 +138,7 @@ def test_admin_prizes_are_month_specific_and_started_contest_locked(setup):
     f.world.admin.ok("POST", f'{ADMIN}/{next_["id"]}/publish')
     assert f.world.client.get(f'{BASE}/{next_["id"]}').status_code == 200
     assert score(setup)["prizes"][0]["title"] == "Бесплатная тренировка с топ-тренером"
+    assert score(setup)["prizes"][1]["title"] == "Билеты на игру МБА (Москва)"
     assert (
         f.world.admin.call(
             "POST", ADMIN, json={**body, "month": "2026-12-01"}

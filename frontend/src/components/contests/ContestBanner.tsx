@@ -32,21 +32,32 @@ export function ContestArt({ winter = false }: { winter?: boolean }) {
       />
       {winter ? (
         <>
+          <path d="M205 199h14v34h-14z" fill="#d5b9a1" />
           <path
-            d="M211 30 157 105h28l-45 65h40l-30 47h124l-31-47h39l-45-65h28Z"
+            d="M212 43C203 65 187 86 166 105L187 104C172 127 154 148 140 158L168 155C155 176 139 194 125 202Q212 224 299 202C285 194 269 176 256 155L284 158C270 148 252 127 237 104L258 105C237 86 221 65 212 43Z"
             fill="#ff3038"
           />
           <path
-            d="m212 13 4 10 11 1-8 7 2 11-9-6-10 6 2-11-8-7 11-1Z"
-            fill="currentColor"
+            d="m212 19 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z"
+            fill="#fff0d6"
           />
-          <path
-            d="m180 107 49 18m-62 39 85 21"
-            stroke="currentColor"
-            strokeWidth="3"
-            opacity=".7"
-          />
-          <path d="M206 216v19" stroke="currentColor" strokeWidth="10" />
+          <g
+            fill="none"
+            stroke="#fff0d6"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          >
+            <path d="M184 97Q211 114 240 97" />
+            <path d="M161 145Q211 173 263 145" />
+            <path d="M145 189Q211 215 279 189" />
+          </g>
+          <g fill="#fff0d6">
+            <circle cx="201" cy="92" r="3.5" />
+            <circle cx="229" cy="130" r="4" />
+            <circle cx="189" cy="145" r="4" />
+            <circle cx="183" cy="186" r="4.5" />
+            <circle cx="241" cy="185" r="4.5" />
+          </g>
           {[45, 84, 120, 294, 321].map((x, i) => (
             <path
               key={x}
@@ -83,12 +94,15 @@ export function ContestArt({ winter = false }: { winter?: boolean }) {
     </svg>
   );
 }
-export function ContestBanner({ contest }: { contest: ContestBannerData }) {
-  return (
-    <Link
-      to={`/contests/${contest.id}`}
-      className={`${styles.banner} ${styles[contest.theme]}`}
-    >
+export function ContestBanner({
+  contest,
+  linked = true,
+}: {
+  contest: ContestBannerData;
+  linked?: boolean;
+}) {
+  const content = (
+    <>
       <div className={styles.bannerCopy}>
         <span className={styles.eyebrow}>
           Ежемесячный вызов · {PHASES[contest.phase]}
@@ -105,9 +119,11 @@ export function ContestBanner({ contest }: { contest: ContestBannerData }) {
           {contestDate(contest.start_date)} —{" "}
           {contestDate(lastDay(contest.end_date))}
         </span>
-        <span className={styles.bannerButton}>
-          Рейтинг и призы <span aria-hidden="true">↗</span>
-        </span>
+        {linked && (
+          <span className={styles.bannerButton}>
+            Рейтинг и призы <span aria-hidden="true">↗</span>
+          </span>
+        )}
       </div>
       {contest.banner_url ? (
         <img
@@ -119,7 +135,17 @@ export function ContestBanner({ contest }: { contest: ContestBannerData }) {
       ) : (
         <ContestArt winter={contest.theme === "winter"} />
       )}
+    </>
+  );
+  const className = `${styles.banner} ${styles[contest.theme]}`;
+  return linked ? (
+    <Link to={`/contests/${contest.id}`} className={className}>
+      {content}
     </Link>
+  ) : (
+    <section className={className} aria-label={contest.title}>
+      {content}
+    </section>
   );
 }
 export function CurrentContestBanner() {
