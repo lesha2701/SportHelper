@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   currentContestPreview,
   contestDate,
@@ -7,6 +7,7 @@ import {
   type ContestBannerData,
 } from "../../api/contests";
 import { Link } from "../Link";
+import { Icon } from "../shared/Icon";
 import styles from "./contests.module.css";
 
 export function ContestArt({ winter = false }: { winter?: boolean }) {
@@ -148,6 +149,76 @@ export function ContestBanner({
     </section>
   );
 }
+/** Each new contest starts expanded; only this browser's presentation choice is stored. */
+export function CollapsibleContestBanner({
+  contest,
+}: {
+  contest: ContestBannerData;
+}) {
+  const storageKey = `sportarena:contest-banner:${contest.id}`;
+  const contentId = useId();
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(storageKey) === "collapsed";
+    } catch {
+      return false;
+    }
+  });
+  function toggle() {
+    const next = !collapsed;
+    setCollapsed(next);
+    try {
+      if (next) window.localStorage.setItem(storageKey, "collapsed");
+      else window.localStorage.removeItem(storageKey);
+    } catch {
+      /* The control still works when browser storage is unavailable. */
+    }
+  }
+  return (
+    <section
+      className={`${styles.promoFrame} ${collapsed ? styles.promoCollapsed : ""}`}
+      aria-label={`Конкурс: ${contest.title}`}
+    >
+      {collapsed && (
+        <Link to={`/contests/${contest.id}`} className={styles.compactContest}>
+          <span className={styles.compactIcon}>
+            <Icon name="trophy" size={22} />
+          </span>
+          <span className={styles.compactCopy}>
+            <strong title={contest.title}>{contest.title}</strong>
+            <span>{PHASES[contest.phase]} · Рейтинг и призы ↗</span>
+          </span>
+        </Link>
+      )}
+      <div id={contentId} hidden={collapsed}>
+        <ContestBanner contest={contest} />
+      </div>
+      <button
+        type="button"
+        className={styles.promoToggle}
+        onClick={toggle}
+        aria-expanded={!collapsed}
+        aria-controls={contentId}
+        aria-label={
+          collapsed ? "Развернуть баннер конкурса" : "Свернуть баннер конкурса"
+        }
+      >
+        {collapsed ? "Развернуть" : "Свернуть"}
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d={collapsed ? "m4 6 4 4 4-4" : "m4 10 4-4 4 4"}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </section>
+  );
+}
+
 export function CurrentContestBanner() {
   const [contest, setContest] = useState<ContestBannerData | null>(null);
   useEffect(() => {
@@ -161,5 +232,7 @@ export function CurrentContestBanner() {
       active = false;
     };
   }, []);
-  return contest ? <ContestBanner contest={contest} /> : null;
+  return contest ? (
+    <CollapsibleContestBanner key={contest.id} contest={contest} />
+  ) : null;
 }

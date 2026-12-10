@@ -513,3 +513,125 @@
 .participation .primary {
   margin-top: 8px;
 }
+
+/* Collapse is a sibling action: it never sits inside the banner's link. */
+.promoFrame {
+  position: relative;
+  min-width: 0;
+}
+.promoToggle {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 99px;
+  background: #232326;
+  color: #f5f3ef;
+  font: 600 12px/1.3 var(--font-body);
+  cursor: pointer;
+}
+.promoToggle:hover {
+  background: #343437;
+}
+.promoToggle:focus-visible {
+  outline: 2px solid #ff777d;
+  outline-offset: 3px;
+}
+.promoCollapsed {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 12px 18px;
+  border: 1px solid #ffffff20;
+  border-radius: 20px;
+  background: #171719;
+  color: #f5f3ef;
+}
+.promoCollapsed .promoToggle {
+  position: static;
+  flex: none;
+  margin-left: auto;
+}
+.compactContest {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+}
+.compactContest:focus-visible {
+  outline: 2px solid #ff777d;
+  outline-offset: 4px;
+}
+.compactIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ff303820;
+  color: #ff777d;
+}
+.compactCopy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.compactCopy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 23px/1.1 var(--font-display);
+  color: #fff;
+}
+.compactCopy > span {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #c4c3ca;
+}
+@media (max-width: 750px) {
+  .promoFrame:not(.promoCollapsed) .banner {
+    padding-top: 68px;
+  }
+  .promoCollapsed {
+    gap: 10px;
+    padding: 12px;
+  }
+  .compactIcon {
+    width: 34px;
+    height: 34px;
+  }
+  .compactContest {
+    gap: 9px;
+  }
+  .compactCopy strong {
+    font-size: 19px;
+  }
+  .promoCollapsed .promoToggle {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 370px) {
+  .promoCollapsed .compactIcon {
+    display: none;
+  }
+  .compactCopy > span {
+    font-size: 10px;
+  }
+  .promoCollapsed .promoToggle {
+    font-size: 11px;
+    gap: 4px;
+  }
+}
