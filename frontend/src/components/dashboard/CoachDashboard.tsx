@@ -435,6 +435,7 @@ function CoachWithoutTeam({ token, events, onOpenEvent, showListingPrompt, onCre
 
   return (
     <div className={styles.screen}>
+      <CurrentContestBanner />
       <div className={styles.hero}>
         <p className={styles.heroLabel}>Главная</p>
         <h1 className={styles.heroTitle}>Тренерская панель</h1>
