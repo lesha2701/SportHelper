@@ -239,13 +239,21 @@ def test_the_trainer_sees_the_request_without_the_athlete_and_without_contacts(w
     coach = make_coach(world)
     request = new_request(athlete, comment=CONTACTS, schedule_note="пишите на a@b.ru", city="Москва", level="amateur", budget_max=3000)
     offer(world, request["id"], coach, "Свяжитесь: +79991234567")
+    # Reproduce the CI collision: a valid offer UUID can contain phone fragments.
+    public_id = UUID("75b999e4-0881-46c3-bd52-6412c2c33ffb")
+    sql(world.dsn, "UPDATE coach_match_offers SET id = $1 WHERE request_id = $2", public_id, UUID(request["id"]))
 
     shown = coach.ok("GET", INCOMING)[0]
+    assert shown["id"] == str(public_id)
 
     assert shown["request"]["sport"] == "Теннис" and shown["request"]["city"] == "Москва" and shown["request"]["level"] == "amateur"
-    text = str(shown)
-    for secret in ("999", "ivan", "t.me", "a@b.ru", "athlete@example.com", "Анна", athlete.user_id):
-        assert secret not in text, secret
+    # Check short contact fragments only in user-provided content, not UUIDs or timestamps.
+    content = str({"request": shown["request"], "admin_message": shown["admin_message"]})
+    for secret in ("999", "ivan", "t.me", "a@b.ru"):
+        assert secret not in content, secret
+    # The athlete's identity must remain absent from the entire response.
+    for secret in ("athlete@example.com", "Анна", athlete.user_id):
+        assert secret not in str(shown), secret
     assert svc.HIDDEN in shown["request"]["comment"] and svc.HIDDEN in shown["request"]["schedule_note"] and svc.HIDDEN in shown["admin_message"]
 
 
