@@ -465,6 +465,7 @@ function MainContent({
             navigate("/admin/coaches");
             return;
           }
+          if (notification.category === "contest") { navigate(notification.entityType === "contest_admin" ? `/admin/contests?contest=${notification.entityId}` : `/contests/${notification.entityId}`); return; }
           const target = isVisibleNotification(notification) ? notificationToOverlay(notification.category, notification.entityId) : null;
           setOverlay(target ? { ...target, backTo: { kind: "notifications" } } : null);
         }}

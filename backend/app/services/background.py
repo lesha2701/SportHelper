@@ -54,6 +54,7 @@ logger = logging.getLogger("teamflow.background")
 EMAILED_CATEGORIES = frozenset({"payment_update", "earning_update", "withdrawal_update", "finance_admin"})
 NOTIFICATION_LINK_LABELS = {
     REVIEW_CATEGORY: "Проверить заявки тренеров",
+    "contest": "Открыть конкурс",
     "booking_requested": "Открыть заявку",
     "booking_decided": "Открыть запись",
     "training_reminder": "Открыть тренировку",
@@ -67,6 +68,10 @@ def _notification_link_label(category: str) -> str:
 def _notification_url(notification: dict, settings: Settings) -> str:
     if notification["category"] == REVIEW_CATEGORY:
         return build_site_url(settings.app_base_url, {}, path="/admin/coaches")
+    if notification["category"] == "contest" and notification.get("entity_type") == "contest_admin":
+        return build_site_url(settings.app_base_url, {"contest": str(notification["entity_id"])}, path="/admin/contests")
+    if notification["category"] == "contest":
+        return build_site_url(settings.app_base_url, {}, path=f"/contests/{notification['entity_id']}")
     return build_site_url(settings.app_base_url, {
         "open": notification["category"], "id": str(notification["entity_id"])
     })
@@ -96,7 +101,7 @@ async def send_due_notifications(conn: asyncpg.Connection, bot: Bot | None, sett
             await notifications_repo.mark_cancelled(conn, notification["id"])
             continue
 
-        if notification["category"] == REVIEW_CATEGORY and not is_review_admin(user, settings):
+        if (notification["category"] == REVIEW_CATEGORY or notification.get("entity_type") == "contest_admin") and not is_review_admin(user, settings):
             await notifications_repo.mark_cancelled(conn, notification["id"])
             continue
 
@@ -154,7 +159,7 @@ async def send_due_vk_notifications(conn: asyncpg.Connection, settings: Settings
                 or not await notifications_repo.is_enabled(conn, delivery["user_id"], delivery["category"])):
             await vk_repo.mark_final(conn, notification_id, "cancelled")
             continue
-        if delivery["category"] == REVIEW_CATEGORY and not is_review_admin(
+        if (delivery["category"] == REVIEW_CATEGORY or delivery.get("entity_type") == "contest_admin") and not is_review_admin(
             await users_repo.get_by_id(conn, delivery["user_id"]), settings
         ):
             await vk_repo.mark_final(conn, notification_id, "cancelled")

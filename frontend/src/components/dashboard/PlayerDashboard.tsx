@@ -1,3 +1,4 @@
+import { CurrentContestBanner } from "../contests/ContestBanner";
 import { FeaturedPost } from "../blog/FeaturedPost";
 import { useCallback, useEffect, useState } from "react";
 import { getCalendar } from "../../api/calendar";
@@ -145,6 +146,7 @@ export function PlayerDashboard({
 
   return (
     <div className={styles.screen}>
+      <CurrentContestBanner />
       <div className={styles.hero}>
         <p className={styles.heroLabel}>Главная</p>
         <h1 className={styles.heroTitle}>Твой прогресс</h1>

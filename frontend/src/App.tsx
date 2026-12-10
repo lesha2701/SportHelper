@@ -24,6 +24,7 @@ import { Workspace } from "./Workspace";
 
 // The administration code is only downloaded by a signed-in administrator who opens /admin. That is a
 // convenience, not protection: every admin request is checked again on the server.
+const ContestPage = lazy(() => import("./components/contests/ContestPage").then(m => ({ default: m.ContestPage })));
 const AdminApp = lazy(() => import("./components/admin/AdminApp"));
 
 function Redirect({ to }: { to: string }) {
@@ -68,6 +69,8 @@ function Routes() {
   if (state.status === "error") {
     return <StateScreen kind="error" title="Нет связи с сервером" description={state.message} onRetry={retry} />;
   }
+
+  if (path === "/contests" || /^\/contests\/[0-9a-f-]{36}$/i.test(path)) return <Suspense fallback={<StateScreen kind="loading" title="Загружаем конкурс…" />}><ContestPage id={path.split("/")[2]} /></Suspense>;
 
   const open = openPage(path);
   if (open) return <>{open}</>;

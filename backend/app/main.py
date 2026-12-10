@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import (
     activity,
+    contests,
     admin,
     admin_complaints,
     admin_content,
@@ -269,6 +270,8 @@ def create_app() -> FastAPI:
     app.include_router(task_templates.router)
     app.include_router(matches.router)
     app.include_router(matches.team_matches_router)
+    app.include_router(contests.router)
+    app.include_router(contests.admin_router)
     app.include_router(notifications.router)
     app.include_router(devices.router)
     app.include_router(calendar.router)
