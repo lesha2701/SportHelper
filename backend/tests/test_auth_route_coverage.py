@@ -11,6 +11,9 @@ from fastapi.routing import APIRoute
 
 # (METHOD, path template) pairs that guests may call.
 PUBLIC_ROUTES = {
+    # Contest announcements and the redacted leaderboard are public; joining,
+    # winner correspondence, receipt confirmation and all admin routes remain private.
+    ("GET", "/api/contests"), ("GET", "/api/contests/current"), ("GET", "/api/contests/{contest_id}"),
     # health & docs
     ("GET", "/api/health"),
     ("GET", "/api/features"),

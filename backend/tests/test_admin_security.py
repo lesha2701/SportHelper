@@ -18,6 +18,9 @@ _ANY_ID = "00000000-0000-4000-8000-000000000001"
 
 # Routes that may be called without a session. Everything else needs one. Adding to this list is a deliberate decision.
 PUBLIC_ROUTES = {
+    # Contest announcements and the redacted leaderboard are public; joining,
+    # winner correspondence, receipt confirmation and all admin routes remain private.
+    ("GET", "/api/contests"), ("GET", "/api/contests/current"), ("GET", "/api/contests/{contest_id}"),
     ("POST", "/api/auth/claim"), ("POST", "/api/auth/claim/inspect"), ("POST", "/api/auth/confirm-email-change"),
     ("POST", "/api/auth/forgot-password"), ("POST", "/api/auth/login"), ("POST", "/api/auth/mobile/login"), ("POST", "/api/auth/mobile/verify-email"), ("POST", "/api/auth/logout"), ("POST", "/api/auth/register"), ("POST", "/api/auth/register-coach"),
     ("POST", "/api/auth/resend-verification"), ("POST", "/api/auth/reset-password"), ("POST", "/api/auth/verify-email"),
