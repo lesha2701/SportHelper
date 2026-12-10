@@ -19,6 +19,8 @@ for (const [role, Form] of [["player", PlayerProfileForm], ["coach", CoachProfil
       await screen.findByRole("option", { name: "Теннис" });
       fireEvent.change(name, { target: { value: "Алиса Петрова" } });
       fireEvent.change(screen.getByRole("combobox", { name: /Вид спорта/ }), { target: { value: "Теннис" } });
+      fireEvent.click(screen.getByRole("button", { name: /^Далее:/ }));
+      fireEvent.click(screen.getByRole("button", { name: /^Далее:/ }));
       fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
       await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ full_name: "Алиса Петрова", sport: "Теннис" })));
     });
@@ -34,6 +36,8 @@ it("preserves every field transferred from an approved coach application", () =>
   render(<CoachProfileForm initial={{ userId: "u", fullName: "Имя в профиле", sport: "Теннис", experienceYears: null, specialization: "КМС", description: "Опыт: Пять лет\n\nО себе: Тренер" }} onSubmit={vi.fn()} />);
   expect((screen.getByRole("textbox", { name: /Имя/ }) as HTMLInputElement).value).toBe("Имя в профиле");
   expect((screen.getByRole("combobox", { name: /Вид спорта/ }) as HTMLSelectElement).value).toBe("Теннис");
+  fireEvent.click(screen.getByRole("button", { name: /^Далее:/ }));
   expect((screen.getByRole("textbox", { name: /Квалификация/ }) as HTMLInputElement).value).toBe("КМС");
+  fireEvent.click(screen.getByRole("button", { name: /^Далее:/ }));
   expect((screen.getByRole("textbox", { name: /Опыт и о себе/ }) as HTMLTextAreaElement).value).toContain("Пять лет");
 });

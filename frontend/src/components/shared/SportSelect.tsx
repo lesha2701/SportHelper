@@ -4,6 +4,7 @@ import { COMMON_SPORTS } from "../../types/profile";
 import styles from "../profile/profile.module.css";
 
 interface SportSelectProps {
+  name?: string;
   value: string;
   onChange: (sport: string) => void;
   label?: string;
@@ -15,7 +16,7 @@ interface SportSelectProps {
 }
 
 /** The sport picker used by every form. A value that is not in the list (an older record) stays selectable. */
-export function SportSelect({ value, onChange, label = "Вид спорта", required = true, placeholder = "Выберите вид спорта", disabled, managed = false }: SportSelectProps) {
+export function SportSelect({ name, value, onChange, label = "Вид спорта", required = true, placeholder = "Выберите вид спорта", disabled, managed = false }: SportSelectProps) {
   const [enabled, setEnabled] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -34,7 +35,7 @@ export function SportSelect({ value, onChange, label = "Вид спорта", re
         {label}
         {required && <span className={styles.requiredMark}>*</span>}
       </span>
-      <select className={styles.select} value={value} onChange={(e) => onChange(e.target.value)} required={required} disabled={disabled}>
+      <select name={name} className={styles.select} value={value} onChange={(e) => onChange(e.target.value)} required={required} disabled={disabled}>
         <option value="">{placeholder}</option>
         {legacy && <option value={legacy}>{legacy}</option>}
         {options.map((sport) => (

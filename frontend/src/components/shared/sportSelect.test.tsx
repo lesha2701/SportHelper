@@ -59,6 +59,8 @@ describe("the profile forms ask for the sport", () => {
 
     fireEvent.change(screen.getByLabelText(/Имя/), { target: { value: "Анна" } });
     fireEvent.change(screen.getByRole("combobox", { name: /Вид спорта/ }), { target: { value: "Плавание" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Далее:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Далее:/ }));
     fireEvent.submit(screen.getByRole("button", { name: /Сохранить/ }).closest("form") as HTMLFormElement);
 
     await Promise.resolve();
