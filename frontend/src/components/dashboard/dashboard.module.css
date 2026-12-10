@@ -800,3 +800,9 @@
     font-size: 32px;
   }
 }
+
+/* The week header keeps the route into the full calendar visible on desktop too. */
+.weekHeader { flex-wrap: wrap; }
+.weekCalendarLink { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; border: 0; border-radius: var(--radius-pill); padding: 6px 0; background: transparent; color: var(--color-link); font: 600 12px/1.4 var(--font-body); cursor: pointer; }
+.weekCalendarLink:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+.weekEmpty { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.6; }

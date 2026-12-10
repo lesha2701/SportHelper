@@ -10,13 +10,15 @@ vi.mock("./api/auth");
 vi.mock("./api/coachListings", () => ({ listListings: vi.fn(() => Promise.resolve([])) }));
 // The signed-in app has its own tests; here only the routing decision matters.
 vi.mock("./Workspace", () => ({
-  Workspace: () => <div>SIGNED-IN APP {window.location.pathname + window.location.search}</div>,
+  Workspace: ({ contestPath }: { contestPath?: string | null }) => <div>SIGNED-IN APP {window.location.pathname + window.location.search}{contestPath && <span>WORKSPACE CONTEST {contestPath}</span>}</div>,
 }));
 vi.mock("./components/coaches/CoachMarketplaceScreen", () => ({
   CoachMarketplaceScreen: (props: { guest?: boolean; initialListingId?: string | null }) => (
     <div>CATALOGUE guest={String(props.guest)} listing={props.initialListingId ?? "-"}</div>
   ),
 }));
+
+vi.mock("./components/contests/ContestPage", () => ({ ContestPage: ({ id }: { id?: string }) => <div>PUBLIC CONTEST {id ?? "current"}</div> }));
 
 const api = vi.mocked(authApi);
 const alice = { id: "u1", firstName: "Алиса", email: "alice@example.com", telegramLinked: false } as User;
@@ -233,4 +235,19 @@ describe("an unknown address for a signed-in user", () => {
     expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
     expect(here()).toBe("/");
   });
+});
+
+
+it("keeps signed-in contest routes inside the workspace navigation", async () => {
+  asUser();
+  const path = "/contests/11111111-1111-4111-8111-111111111111";
+  open(path);
+  expect(await screen.findByText(`WORKSPACE CONTEST ${path}`)).toBeTruthy();
+  expect(screen.queryByText(/PUBLIC CONTEST/)).toBeNull();
+});
+it("opens the public contest without the workspace for guests", async () => {
+  asGuest();
+  open("/contests");
+  expect(await screen.findByText("PUBLIC CONTEST current")).toBeTruthy();
+  expect(screen.queryByText(/SIGNED-IN APP/)).toBeNull();
 });

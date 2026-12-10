@@ -1,6 +1,6 @@
 import { FirstStepsCard } from "./components/welcome/FirstStepsCard";
 import { HeadingActionVisibility } from "./hooks/useHeadingAction";
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ProfileProvider, useProfile } from "./context/ProfileContext";
 import { useAuth } from "./context/AuthContext";
 import { ProfileScreen } from "./components/profile/ProfileScreen";
@@ -255,14 +255,18 @@ export function CoachTabContent({
   }
 }
 
+const ContestPage = lazy(() => import("./components/contests/ContestPage").then(m => ({ default: m.ContestPage })));
+
 function MainContent({
   token,
   deepLink,
   initialTeamId,
   marketplaceIntent,
   blogPath,
+  contestPath,
 }: {
   blogPath: string | null;
+  contestPath: string | null;
   token: string;
   deepLink: DeepLink | null;
   initialTeamId?: string | null;
@@ -352,9 +356,9 @@ function MainContent({
   const openBlog = () => {
     if (blogPath !== "/blog") navigate(blogFeedUrl.current);
   };
-  const leaveBlog = useCallback(() => {
-    if (blogPath) navigate("/");
-  }, [blogPath]);
+  const leaveRoutedPage = useCallback(() => {
+    if (blogPath || contestPath) navigate("/");
+  }, [blogPath, contestPath]);
   const clearOverlay = useCallback(() => setOverlay(null), []);
   const closeOverlay = () => setOverlay(overlay?.backTo ?? null);
   const isStaffOfTeam = (teamId: string) =>
@@ -465,6 +469,7 @@ function MainContent({
             navigate("/admin/coaches");
             return;
           }
+          if (notification.category === "contest") { navigate(notification.entityType === "contest_admin" ? `/admin/contests?contest=${notification.entityId}` : `/contests/${notification.entityId}`); return; }
           const target = isVisibleNotification(notification) ? notificationToOverlay(notification.category, notification.entityId) : null;
           setOverlay(target ? { ...target, backTo: { kind: "notifications" } } : null);
         }}
@@ -507,15 +512,15 @@ function MainContent({
     );
   }
 
-  const hasOverlay = !blogPath && overlayContent !== null;
-  const blogContent = blogPath ? <BlogApp embedded path={blogPath} /> : null;
+  const hasOverlay = !blogPath && !contestPath && overlayContent !== null;
+  const routedContent = contestPath ? <Suspense fallback={<StateScreen kind="loading" title="Загружаем конкурс…" />}><ContestPage key={contestPath} embedded id={contestPath.split("/")[2]} /></Suspense> : blogPath ? <BlogApp embedded path={blogPath} /> : null;
 
   // Anything in the app can send the user elsewhere (a toast action, a success
   // card's button, an empty state) without knowing the shell's layout.
   useEffect(
     () =>
       subscribeAppNav((target) => {
-        leaveBlog();
+        leaveRoutedPage();
         switch (target.kind) {
           case "tab":
             setOverlay(null);
@@ -544,11 +549,11 @@ function MainContent({
             break;
         }
       }),
-    [isCoachMode, leaveBlog],
+    [isCoachMode, leaveRoutedPage],
   );
   const handleSearchSelect = (result: SearchResult) => {
     if (!isVisibleSearchResult(result)) return;
-    leaveBlog();
+    leaveRoutedPage();
     switch (result.type) {
       case "team":
         setOverlay({ kind: "team", teamId: result.id });
@@ -586,7 +591,7 @@ function MainContent({
   };
   const onCreateTraining = () => setOverlay({ kind: "training-create" });
   const openTopOverlay = (kind: "notifications" | "finance") => {
-    leaveBlog();
+    leaveRoutedPage();
     setOverlay({ kind });
   };
 
@@ -602,7 +607,7 @@ function MainContent({
             openBlog();
             return;
           }
-          leaveBlog();
+          leaveRoutedPage();
           setOverlay(null);
           setMarketplaceCoachId(null);
           setMarketplaceStart(null);
@@ -610,16 +615,16 @@ function MainContent({
           setCoachTab(tab);
         }}
         hasOverlay={hasOverlay}
-        hidePageHeading={!!blogPath}
+        hidePageHeading={!!blogPath || !!contestPath}
         sideUser={sideUser}
         onOpenAdmin={openAdmin}
         onOpenProfile={() => {
-          leaveBlog();
+          leaveRoutedPage();
           setOverlay(null);
           setCoachTab("profile");
         }}
         onOpenSettings={() => {
-          leaveBlog();
+          leaveRoutedPage();
           setOverlay(null);
           setCoachTab("profile");
           setProfileSettingsRequested(true);
@@ -636,7 +641,7 @@ function MainContent({
               }
         }
       >
-        {blogContent ?? overlayContent ?? (
+        {routedContent ?? overlayContent ?? (
           <Fragment key={tabResetKey}>
           {coachTab === "dashboard" && <FirstStepsCard token={token} role="coach" hasProfile={!!state.data.coach}
             onOpenProfile={() => setCoachTab("profile")}
@@ -681,7 +686,7 @@ function MainContent({
           openBlog();
           return;
         }
-        leaveBlog();
+        leaveRoutedPage();
         setOverlay(null);
         setMarketplaceCoachId(null);
         setMarketplaceStart(null);
@@ -689,16 +694,16 @@ function MainContent({
         setPlayerTab(tab);
       }}
       hasOverlay={hasOverlay}
-      hidePageHeading={!!blogPath}
+      hidePageHeading={!!blogPath || !!contestPath}
       sideUser={sideUser}
       onOpenAdmin={openAdmin}
       onOpenProfile={() => {
-        leaveBlog();
+        leaveRoutedPage();
         setOverlay(null);
         setPlayerTab("profile");
       }}
       onOpenSettings={() => {
-        leaveBlog();
+        leaveRoutedPage();
         setOverlay(null);
         setPlayerTab("profile");
         setProfileSettingsRequested(true);
@@ -714,7 +719,7 @@ function MainContent({
             }
       }
     >
-      {blogContent ?? overlayContent ?? (
+      {routedContent ?? overlayContent ?? (
         <Fragment key={tabResetKey}>
           {playerTab === "dashboard" && myUserId && <FirstStepsCard token={token} role="player" hasProfile={state.status === "ready" && !!state.data.player}
             onOpenProfile={() => setPlayerTab("profile")}
@@ -771,7 +776,7 @@ function MainContent({
   );
 }
 
-export function Workspace({ token, blogPath = null }: { token: string; blogPath?: string | null }) {
+export function Workspace({ token, blogPath = null, contestPath = null }: { token: string; blogPath?: string | null; contestPath?: string | null }) {
   const [inviteToken, setInviteToken] = useState<string | null>(readInviteToken);
   const [deepLink] = useState<DeepLink | null>(readNotificationDeepLink);
   const [marketplaceIntent] = useState<MarketplaceIntent | null>(readMarketplaceIntent);
@@ -813,7 +818,7 @@ export function Workspace({ token, blogPath = null }: { token: string; blogPath?
       {inviteToken ? (
         <InviteAcceptScreenGate token={token} inviteToken={inviteToken} onDone={clearInvite} />
       ) : (
-        <MainContent blogPath={blogPath} token={token} deepLink={deepLink} initialTeamId={teamToOpen} marketplaceIntent={marketplaceIntent} />
+        <MainContent blogPath={blogPath} contestPath={contestPath} token={token} deepLink={deepLink} initialTeamId={teamToOpen} marketplaceIntent={marketplaceIntent} />
       )}
     </ProfileProvider>
   );

@@ -1,3 +1,4 @@
+import { CurrentContestBanner } from "../contests/ContestBanner";
 // frontend/src/components/dashboard/CoachDashboard.tsx
 import { FeaturedPost } from "../blog/FeaturedPost";
 import { useCallback, useEffect, useState } from "react";
@@ -177,6 +178,7 @@ export function CoachDashboard({
 
   return (
     <div className={styles.screen}>
+      <CurrentContestBanner />
       <div className={styles.hero}>
         <p className={styles.heroLabel}>Главная</p>
         <h1 className={styles.heroTitle}>Тренерская панель</h1>

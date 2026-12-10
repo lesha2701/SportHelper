@@ -1,3 +1,4 @@
+import { CurrentContestBanner } from "../contests/ContestBanner";
 import { useEffect, useState } from "react";
 import { ProductPreview } from "./ProductPreview";
 import { ProBadge } from "../shared/ProBadge";
@@ -51,6 +52,7 @@ export function HomePage() {
 
   return (
     <PublicShell>
+      <div style={{ margin: "16px 16px 24px" }}><CurrentContestBanner /></div>
       <section className={styles.ambassador} aria-labelledby="hero-title">
         <div className={styles.ambassadorContent}>
           <span className={styles.ambassadorEyebrow}>Амбассадор SportArenaGlobal</span>

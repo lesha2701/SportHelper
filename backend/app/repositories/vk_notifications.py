@@ -17,7 +17,7 @@ async def enqueue(conn: asyncpg.Connection, notification_id: UUID) -> None:
 async def list_due(conn: asyncpg.Connection, limit: int = 100) -> list[dict]:
     rows = await conn.fetch(
         """SELECT d.notification_id, d.attempts, n.user_id, n.category, n.title, n.body,
-                  n.entity_id, u.vk_id, u.deleted_at,
+                  n.entity_id, n.entity_type, u.vk_id, u.deleted_at,
                   (u.is_banned AND (u.banned_until IS NULL OR u.banned_until > now())) AS is_banned
            FROM vk_notification_deliveries d
            JOIN notifications n ON n.id = d.notification_id

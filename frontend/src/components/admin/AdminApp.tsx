@@ -1,3 +1,4 @@
+import { ContestsPage } from "./ContestsPage";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getAdminSession, listAdminComplaints, listAdminMatchRequests, listAdminPosts, listAdminSupport, type AdminSession } from "../../api/admin";
 import { ApiError } from "../../api/client";
@@ -34,6 +35,7 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
+  { path: "/admin/contests", label: "Конкурсы", icon: "award", render: () => <ContestsPage /> },
   { path: "/admin", label: "Обзор", icon: "home", render: () => <DashboardPage /> },
   { path: "/admin/users", label: "Пользователи", icon: "users", render: () => <UsersPage /> },
   { path: "/admin/moderation", label: "Модерация", icon: "image", render: () => <ModerationPage /> },
