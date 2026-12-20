@@ -81,17 +81,20 @@ async def join(
         raise ForbiddenError("В конкурсе участвуют спортсмены.")
     async with conn.transaction():
         c = await svc.get(conn, contest_id, lock=True)
-        if svc.phase(c) != "active":
+        joined_at = svc.now()
+        if svc.phase(c, at=joined_at) != "active":
             raise APIError(
                 "Вступить можно только во время конкурса.",
                 status_code=409,
                 code="contest_closed",
             )
         await conn.execute(
-            "INSERT INTO contest_participants(contest_id,user_id,rules_version) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
+            """INSERT INTO contest_participants(contest_id,user_id,rules_version,joined_at)
+               VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING""",
             contest_id,
             user["id"],
             payload.rules_version,
+            joined_at,
         )
     return await svc.view(conn, c, user)
 
