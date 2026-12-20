@@ -16,7 +16,13 @@ def setup(fin, monkeypatch):
     monkeypatch.setattr(
         svc, "now", lambda: datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
     )
-    coach, player, b, _ = paid_booking(fin)
+    coach, player, b, payment_id = paid_booking(fin)
+    # Keep the payment on the same timeline as the contest's frozen clock.
+    sql(
+        fin.dsn,
+        "UPDATE payments SET paid_at='2026-12-14 08:05Z' WHERE id=$1::uuid",
+        payment_id,
+    )
     b["training_id"] = str(
         sql_value(
             fin.dsn, "SELECT training_id FROM bookings WHERE id=$1::uuid", b["id"]
@@ -69,6 +75,7 @@ def test_opt_in_required_idempotent_and_no_private_identity_in_public_ranking(se
     "change",
     [
         "UPDATE payments SET status='awaiting',paid_at=NULL",
+        "UPDATE payments SET paid_at='2026-12-20 12:01Z'",
         "UPDATE payments SET status='refunded',refunded_kopecks=gross_kopecks,refund_reserved_kopecks=gross_kopecks",
         "UPDATE payments SET refund_reserved_kopecks=100",
         "UPDATE session_confirmations SET coach_marked_at=NULL",
