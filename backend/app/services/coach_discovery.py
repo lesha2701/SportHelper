@@ -117,7 +117,8 @@ async def public_rows(conn, admin_emails: list[str]) -> list[dict[str, Any]]:
     rows = await conn.fetch(
         f"""SELECT cl.id, cl.coach_user_id, cl.title, cl.description, cl.price_per_session, cl.currency,
                    cl.location, cl.offers_online, cl.offers_offline, cl.session_duration_minutes,
-                   cp.full_name AS coach_name, cp.sport, cp.experience_years
+                   cp.full_name AS coach_name, cp.sport, cp.experience_years,
+                   cp.target_audience, cp.training_goals
             FROM coach_listings cl
             JOIN coach_profiles cp ON cp.user_id = cl.coach_user_id
             JOIN users u ON u.id = cl.coach_user_id

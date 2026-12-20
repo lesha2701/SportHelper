@@ -15,7 +15,7 @@ _PLAYER_FIELDS = (
 )
 _COACH_FIELDS = (
     "user_id, full_name, sport, experience_years, specialization, "
-    "description, is_pro, created_at, updated_at"
+    "description, target_audience, training_goals, training_locations, first_session, is_pro, created_at, updated_at"
 )
 
 
@@ -56,7 +56,7 @@ async def get_public_coach_profile(conn: asyncpg.Connection, user_id: UUID) -> d
     profile is "my own profile" only and has neither)."""
     row = await conn.fetchrow(
         f"""
-        SELECT cp.user_id, cp.full_name, cp.sport, cp.experience_years, cp.specialization, cp.description, cp.is_pro,
+        SELECT cp.user_id, cp.full_name, cp.sport, cp.experience_years, cp.specialization, cp.description, cp.target_audience, cp.training_goals, cp.training_locations, cp.first_session, cp.is_pro,
                {_VISIBLE_AVATAR} AS avatar_file_id, u.photo_url
         FROM coach_profiles cp
         JOIN users u ON u.id = cp.user_id
@@ -133,19 +133,28 @@ async def upsert_coach_profile(
     experience_years: int | None,
     specialization: str | None,
     description: str | None,
+    target_audience: str | None = None,
+    training_goals: str | None = None,
+    training_locations: str | None = None,
+    first_session: str | None = None,
 ) -> dict[str, Any]:
     row = await conn.fetchrow(
         f"""
         INSERT INTO coach_profiles (
-            user_id, full_name, sport, experience_years, specialization, description
+            user_id, full_name, sport, experience_years, specialization, description,
+            target_audience, training_goals, training_locations, first_session
         )
-        VALUES ($1, $2, $3, $4, $5, $6)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         ON CONFLICT (user_id) DO UPDATE SET
             full_name = EXCLUDED.full_name,
             sport = EXCLUDED.sport,
             experience_years = EXCLUDED.experience_years,
             specialization = EXCLUDED.specialization,
-            description = EXCLUDED.description
+            description = EXCLUDED.description,
+            target_audience = EXCLUDED.target_audience,
+            training_goals = EXCLUDED.training_goals,
+            training_locations = EXCLUDED.training_locations,
+            first_session = EXCLUDED.first_session
         RETURNING {_COACH_FIELDS}
         """,
         user_id,
@@ -154,5 +163,9 @@ async def upsert_coach_profile(
         experience_years,
         specialization,
         description,
+        target_audience,
+        training_goals,
+        training_locations,
+        first_session,
     )
     return dict(row)

@@ -49,7 +49,7 @@ it("keeps coach fields, including zero experience, through reverse navigation", 
   type(/Квалификация/, "Лицензия тренера"); forward(); expect(value(/Опыт и о себе/)).toBe("Из анкеты");
   type(/Опыт и о себе/, "Новое описание"); back(); expect(value(/Квалификация/)).toBe("Лицензия тренера"); forward();
   fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
-  await waitFor(() => expect(save).toHaveBeenCalledWith({ full_name: "Тренер", sport: "Теннис", experience_years: 0, specialization: "Лицензия тренера", description: "Новое описание" }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith({ full_name: "Тренер", sport: "Теннис", experience_years: 0, specialization: "Лицензия тренера", description: "Новое описание", target_audience: null, training_goals: null, training_locations: null, first_session: null }));
 });
 it("server errors reopen the corresponding step without discarding later player fields", async () => {
   const save = vi.fn().mockRejectedValueOnce(new ApiError(422, "invalid_name", "Исправьте имя", "full_name")).mockResolvedValueOnce(undefined);
@@ -60,4 +60,17 @@ it("server errors reopen the corresponding step without discarding later player 
   type(/Имя/, "Исправленное имя"); forward(); expect(value(/Возраст/)).toBe("25"); forward(); expect(value("Цели")).toBe("Цель сохранена");
   fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+});
+
+it("retains public coaching details across steps and pre-fills them when editing", async () => {
+  const save = vi.fn(async () => {});
+  render(<CoachProfileForm initial={{ userId: "u", fullName: "Тренер", sport: "Теннис", experienceYears: 5, specialization: null, description: null, targetAudience: "Новички", trainingGoals: "Улучшить подачу", trainingLocations: "Москва, Сокол", firstSession: "Знакомство и разминка" }} onSubmit={save} />);
+  forward(); expect(value("Кому подойдут занятия")).toBe("Новички");
+  type("С какими целями помогаете", "Подготовка к турниру"); forward();
+  expect(value(/Где проходят занятия/)).toBe("Москва, Сокол");
+  type("Как проходит первая тренировка", "Оценка техники и план занятий");
+  back(); expect(value("С какими целями помогаете")).toBe("Подготовка к турниру"); forward();
+  expect(value("Как проходит первая тренировка")).toBe("Оценка техники и план занятий");
+  fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ target_audience: "Новички", training_goals: "Подготовка к турниру", training_locations: "Москва, Сокол", first_session: "Оценка техники и план занятий" })));
 });

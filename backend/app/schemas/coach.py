@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from pydantic import BaseModel
+from app.schemas.coach_details import CoachDetails
 
 
-class CoachPublicProfileOut(BaseModel):
+class CoachPublicProfileOut(CoachDetails):
     """A coach's own profile info, viewable by anyone — unlike
     CoachListingProfileOut, this isn't scoped to one listing."""
 

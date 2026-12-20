@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.schemas.coach_details import CoachDetails
+
 SkillLevel = Literal["beginner", "amateur", "intermediate", "advanced", "professional"]
 ActiveMode = Literal["player", "coach"]
 
@@ -37,7 +39,7 @@ class PlayerProfileOut(BaseModel):
     updated_at: datetime
 
 
-class CoachProfileIn(BaseModel):
+class CoachProfileIn(CoachDetails):
     full_name: str = Field(min_length=1, max_length=100)
     sport: str = Field(min_length=1, max_length=100)
     experience_years: int | None = Field(default=None, ge=0, le=80)
@@ -45,7 +47,7 @@ class CoachProfileIn(BaseModel):
     description: str | None = Field(default=None, max_length=4100)
 
 
-class CoachProfileOut(BaseModel):
+class CoachProfileOut(CoachDetails):
     user_id: UUID
     full_name: str
     sport: str
