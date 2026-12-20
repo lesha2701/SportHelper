@@ -131,11 +131,11 @@ describe("a visitor without an account", () => {
     expect(decodeURIComponent(here())).toContain("/?open=booking_requested&id=77");
   });
 
-  it("an unknown address is sent to the home page", async () => {
+  it("an unknown address displays a not-found page", async () => {
     open("/no-such-page");
 
-    expect(await screen.findByRole("heading", { level: 1, name: /Хватит ждать — тренируйся у лучших/i })).toBeTruthy();
-    expect(here()).toBe("/");
+    expect(await screen.findByRole("heading", { level: 1, name: "Эта страница не найдена" })).toBeTruthy();
+    expect(here()).toBe("/no-such-page");
   });
 
   it("serves the sign-up, sign-in and recovery pages", async () => {
@@ -261,12 +261,12 @@ describe("the administration panel route", () => {
 });
 
 describe("an unknown address for a signed-in user", () => {
-  it("is sent to the home page", async () => {
+  it("shows a not-found page and keeps the address", async () => {
     asUser();
     open("/no-such-page");
 
-    expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
-    expect(here()).toBe("/");
+    expect(await screen.findByRole("heading", { name: "Эта страница не найдена" })).toBeTruthy();
+    expect(here()).toBe("/no-such-page");
   });
 });
 

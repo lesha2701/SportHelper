@@ -115,7 +115,7 @@ async def public_rows(conn, admin_emails: list[str]) -> list[dict[str, Any]]:
     indexable pages. Legacy approved coaches have no application row.
     """
     rows = await conn.fetch(
-        f"""SELECT cl.id, cl.title, cl.description, cl.price_per_session, cl.currency,
+        f"""SELECT cl.id, cl.coach_user_id, cl.title, cl.description, cl.price_per_session, cl.currency,
                    cl.location, cl.offers_online, cl.offers_offline, cl.session_duration_minutes,
                    cp.full_name AS coach_name, cp.sport, cp.experience_years
             FROM coach_listings cl

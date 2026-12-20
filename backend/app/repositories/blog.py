@@ -511,3 +511,9 @@ async def author_summary(conn: asyncpg.Connection, user_id: UUID) -> dict[str, A
         user_id,
     )
     return dict(row) if row else None
+
+
+async def public_sitemap_posts(conn: asyncpg.Connection) -> list[dict[str, Any]]:
+    """Only public article IDs; the same moderation/author rules as a guest feed."""
+    rows = await conn.fetch(f"SELECT p.id FROM posts p JOIN users u ON u.id=p.author_id WHERE {_visible('NULL')} ORDER BY p.id")
+    return [dict(row) for row in rows]

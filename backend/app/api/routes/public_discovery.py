@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse, Response
 from app.api.deps import get_db, get_settings_dep
 from app.config import Settings
 from app.services import coach_discovery as discovery
+from app.repositories import blog as blog_repo
 
 router = APIRouter(include_in_schema=False)
 MATCH = "/coaches?match=1"
@@ -21,25 +22,36 @@ def origin(settings: Settings) -> str:
     return f"{parts.scheme}://{parts.netloc}"
 
 
-def page(settings: Settings, path: str, title: str, description: str, body: str, *, status: int = 200) -> HTMLResponse:
+def page(settings: Settings, path: str, title: str, description: str, body: str, *, status: int = 200, spa: bool = False, og_type: str = "website") -> HTMLResponse:
     canonical = escape(origin(settings) + path, quote=True)
-    robots = "index,follow" if status == 200 else "noindex,follow"
+    robots = "index,follow" if status == 200 and not spa else "noindex,follow"
+    if spa:
+        content = '<div id="root"></div><script type="module" src="/app-entry.js"></script>'
+    else:
+        organization_id = escape(origin(settings) + "/#organization", quote=True)
+        content = f'''<header class="site-header"><a class="brand" href="/" aria-label="SportArenaGlobal — на главную" itemscope itemtype="https://schema.org/Organization" itemid="{organization_id}"><img itemprop="logo" src="/apple-touch-icon.png" width="40" height="40" alt=""><span itemprop="name">SportArenaGlobal</span><meta itemprop="url" content="{escape(origin(settings), quote=True)}"></a><nav aria-label="Основная навигация"><a href="/blog">Статьи</a><a href="/for-athletes">Спортсменам</a><a href="/for-coaches">Тренерам</a><button type="button" class="theme" aria-label="Переключить тему" hidden>◐</button><a class="button ghost small" href="/login">Войти</a></nav></header>
+<main>{body}</main>
+<footer class="site-footer"><div><span>© SportArenaGlobal</span><a href="/terms">Пользовательское соглашение</a><a href="/privacy">Политика обработки персональных данных</a></div><p>ИП Перекрестов Вячеслав Дмитриевич · ИНН: 770373336381 · ОГРН: 326774600747726</p><p>Для связи по вопросам рекламы: <a href="mailto:perekrestov_bus@mail.ru">perekrestov_bus@mail.ru</a></p></footer>'''
     return HTMLResponse(f'''<!doctype html><html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} — SportArenaGlobal</title>
 <meta name="description" content="{escape(description, quote=True)}"><meta name="robots" content="{robots}">
-<link rel="canonical" href="{canonical}"><meta property="og:type" content="website">
+<link rel="canonical" href="{canonical}"><meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{escape(title, quote=True)} — SportArenaGlobal">
 <meta property="og:description" content="{escape(description, quote=True)}"><meta property="og:url" content="{canonical}">
 <link rel="icon" href="/favicon-32.png"><meta name="theme-color" content="#121214">
 <script src="/theme-init.js"></script><link rel="stylesheet" href="/discovery.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Oswald:wght@500;600;700&amp;display=swap" rel="stylesheet">
-<script src="/discovery.js" defer></script></head><body>
-<header class="site-header"><a class="brand" href="/" aria-label="SportArenaGlobal — на главную"><img src="/favicon-64.png" width="40" height="40" alt=""><span>SportArenaGlobal</span></a><nav aria-label="Основная навигация"><a href="/for-athletes">Спортсменам</a><a href="/for-coaches">Тренерам</a><button type="button" class="theme" aria-label="Переключить тему" hidden>◐</button><a class="button ghost small" href="/login">Войти</a></nav></header>
-<main>{body}</main>
-<footer class="site-footer"><div><span>© SportArenaGlobal</span><a href="/terms">Пользовательское соглашение</a><a href="/privacy">Политика обработки персональных данных</a></div><p>ИП Перекрестов Вячеслав Дмитриевич · ИНН: 770373336381 · ОГРН: 326774600747726</p><p>Для связи по вопросам рекламы: <a href="mailto:perekrestov_bus@mail.ru">perekrestov_bus@mail.ru</a></p></footer>
-</body></html>''', status_code=status, headers={"Cache-Control": "no-cache", "X-Robots-Tag": robots})
+<script src="/discovery.js" defer></script></head><body>{content}</body></html>''', status_code=status, headers={"Cache-Control": "no-store" if spa else "no-cache", "Vary": "Cookie", "X-Robots-Tag": robots})
+
+
+def breadcrumbs(settings: Settings, items: list[tuple[str, str]]) -> str:
+    parts = []
+    for position, (label, path) in enumerate(items, 1):
+        href = escape(origin(settings) + path, quote=True)
+        parts.append(f'<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{href}"><span itemprop="name">{escape(label)}</span></a><meta itemprop="position" content="{position}"></li>')
+    return '<nav aria-label="Хлебные крошки"><ol class="breadcrumbs schema-crumbs" itemscope itemtype="https://schema.org/BreadcrumbList">' + ''.join(parts) + '</ol></nav>'
 
 
 def match_cta() -> str:
@@ -79,6 +91,7 @@ async def coach_directions(conn=Depends(get_db), settings: Settings = Depends(ge
 
 def listing_card(row: dict) -> str:
     name = escape(row.get("coach_name") or "Тренер")
+    coach_link = f'<a href="/trainers/{row["coach_user_id"]}">{name}</a>'
     title = escape(row["title"])
     description = escape((row.get("description") or "Узнайте подробнее о занятии в объявлении.")[:360])
     price = row.get("price_per_session")
@@ -86,7 +99,7 @@ def listing_card(row: dict) -> str:
     location = escape(row.get("location") or ("Онлайн" if row.get("offers_online") else "Место уточняется"))
     formats = " · ".join(label for key, label in (("offers_offline", "Очно"), ("offers_online", "Онлайн")) if row.get(key))
     duration = f' · {int(row["session_duration_minutes"])} мин' if row.get("session_duration_minutes") else ""
-    return f'''<article class="listing"><span class="listing-sport">{escape(row.get("sport") or "")}</span><h2>{title}</h2><p class="coach-name">{name}</p><p class="listing-description">{description}</p><p class="listing-meta">{location}<br>{formats}{duration}</p><div class="listing-bottom"><strong>{price_text}<small>за занятие</small></strong><a class="button ghost small" href="/coaches?listing={escape(str(row['id']), quote=True)}">Подробнее и запись ↗</a></div></article>'''
+    return f'''<article class="listing"><span class="listing-sport">{escape(row.get("sport") or "")}</span><h2>{title}</h2><p class="coach-name">{coach_link}</p><p class="listing-description">{description}</p><p class="listing-meta">{location}<br>{formats}{duration}</p><div class="listing-bottom"><strong>{price_text}<small>за занятие</small></strong><a class="button ghost small" href="/coaches?listing={escape(str(row['id']), quote=True)}">Подробнее и запись ↗</a></div></article>'''
 
 
 async def catalogue(sport_slug: str, city_slug: str | None, conn, settings: Settings):
@@ -123,6 +136,9 @@ async def sitemap(conn=Depends(get_db), settings: Settings = Depends(get_setting
     for sport, _, cities in discovery.directions(rows):
         paths.append(f"/coaches/{sport.slug}")
         paths.extend(f"/coaches/{sport.slug}/{city.slug}" for city in cities)
+    paths.extend(f'/trainers/{uid}' for uid in sorted({str(row["coach_user_id"]) for row in rows}))
+    posts = await blog_repo.public_sitemap_posts(conn)
+    paths.extend(f'/blog/{post["id"]}' for post in posts)
     base = origin(settings)
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{xml_escape(base + path)}</loc></url>' for path in paths) + '</urlset>'
     return Response(xml, media_type="application/xml", headers={"Cache-Control": "no-cache"})

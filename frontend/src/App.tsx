@@ -15,6 +15,7 @@ import {
 import { BlogApp } from "./components/blog/BlogApp";
 import { LegalDocumentPage } from "./components/legal/LegalDocumentPage";
 import { documentByPath } from "./legal/documents";
+import { NotFoundPage } from "./components/public/NotFoundPage";
 import { HomePage } from "./components/public/HomePage";
 import { PublicCoachesPage } from "./components/public/PublicCoachesPage";
 import { CookieBanner } from "./components/shared/CookieBanner";
@@ -105,11 +106,12 @@ function Routes() {
         </Suspense>
       );
     }
-    if (path !== "/" && !blogPath && !contestPath) return <Redirect to="/" />;
+    if (path !== "/" && !blogPath && !contestPath) return <NotFoundPage />;
     return <Workspace key={path === "/" && APP_INTENT_PARAMS.some((key) => params.has(key)) ? search : "workspace"} token={state.token} blogPath={blogPath} contestPath={contestPath} />;
   }
 
-  // Guest.
+  // Guest. Administration remains a quiet return to the public home.
+  if (path === "/admin" || path.startsWith("/admin/")) return <Redirect to="/" />;
   if (contestPath) return <Suspense fallback={<StateScreen kind="loading" title="Загружаем конкурс…" />}><ContestPage id={contestPath.split("/")[2]} /></Suspense>;
   if (blogPath) return <BlogApp path={blogPath} />;
   if (path === "/payments/return") return <Redirect to={loginUrl(`${path}${search}`)} />; // sign in, then come straight back to the result
@@ -129,7 +131,7 @@ function Routes() {
       }
       return <HomePage />;
     default:
-      return <Redirect to="/" />;
+      return <NotFoundPage />;
   }
 }
 
