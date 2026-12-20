@@ -74,7 +74,15 @@ async def upsert_coach_profile(
     settings: Settings = Depends(get_settings_dep),
 ) -> CoachProfileOut:
     await _check_role(conn, user, "coach", settings)
-    profile = await profiles_repo.upsert_coach_profile(conn, user["id"], **payload.model_dump())
+    values = payload.model_dump()
+    # Older mobile clients omit these fields; preserve a coach's existing details.
+    details = ("target_audience", "training_goals", "training_locations", "first_session")
+    if any(field not in payload.model_fields_set for field in details):
+        previous = await profiles_repo.get_coach_profile(conn, user["id"])
+        for field in details:
+            if field not in payload.model_fields_set:
+                values[field] = (previous or {}).get(field)
+    profile = await profiles_repo.upsert_coach_profile(conn, user["id"], **values)
 
     if user["active_mode"] is None:
         await users_repo.set_active_mode(conn, user["id"], "coach")

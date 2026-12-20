@@ -53,6 +53,15 @@ it("opens the app immediately for a new account without an obligatory welcome di
 describe("a visitor without an account", () => {
   beforeEach(asGuest);
 
+  it("opens the coach advertising page with registration preselected for the coach role", async () => {
+    open("/for-coaches");
+    expect(await screen.findByRole("heading", { level: 1, name: /Ваш опыт/ })).toBeTruthy();
+    for (const link of screen.getAllByRole("link", { name: /Стать тренером/ })) {
+      expect(link.getAttribute("href")).toBe("/register?role=coach");
+    }
+    expect(screen.getByRole("link", { name: "Войти" }).getAttribute("href")).toBe("/login?next=%2Ffor-coaches");
+  });
+
   it("sees a real home page, not a login wall", async () => {
     open("/");
 
@@ -68,6 +77,11 @@ describe("a visitor without an account", () => {
     open("/coaches?listing=L7");
 
     expect(await screen.findByText("CATALOGUE guest=true listing=L7")).toBeTruthy();
+  });
+
+  it("keeps the advertising selection intent through sign-in", async () => {
+    open("/?match=1");
+    await waitFor(() => expect(here()).toBe("/login?next=%2F%3Fmatch%3D1"));
   });
 
   it("can read every legal document at its own address", async () => {
@@ -117,11 +131,11 @@ describe("a visitor without an account", () => {
     expect(decodeURIComponent(here())).toContain("/?open=booking_requested&id=77");
   });
 
-  it("an unknown address is sent to the home page", async () => {
+  it("an unknown address displays a not-found page", async () => {
     open("/no-such-page");
 
-    expect(await screen.findByRole("heading", { level: 1, name: /Хватит ждать — тренируйся у лучших/i })).toBeTruthy();
-    expect(here()).toBe("/");
+    expect(await screen.findByRole("heading", { level: 1, name: "Эта страница не найдена" })).toBeTruthy();
+    expect(here()).toBe("/no-such-page");
   });
 
   it("serves the sign-up, sign-in and recovery pages", async () => {
@@ -140,6 +154,12 @@ describe("a visitor without an account", () => {
 
 describe("a signed-in user", () => {
   beforeEach(asUser);
+
+  it("can read the coach page and return to the existing account", async () => {
+    open("/for-coaches");
+    expect(await screen.findByRole("heading", { level: 1, name: /Ваш опыт/ })).toBeTruthy();
+    expect((await screen.findAllByRole("link", { name: "Открыть личный кабинет" })).every(link => link.getAttribute("href") === "/")).toBe(true);
+  });
 
   it("lands in the app", async () => {
     open("/");
@@ -167,6 +187,12 @@ describe("a signed-in user", () => {
     expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
   });
 
+  it("preserves a selection request opened from the athlete advertising page", async () => {
+    open("/coaches?match=1");
+    await waitFor(() => expect(here()).toBe("/?match=1"));
+    expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
+  });
+
   it("email links work for them as well", async () => {
     api.inspectVerification.mockResolvedValue({ valid: true, email: "a***e@example.com", firstName: "Алиса" });
     open("/verify-email?token=t1");
@@ -176,6 +202,13 @@ describe("a signed-in user", () => {
 });
 
 describe("when the server cannot be reached", () => {
+  it("keeps the advertising page readable when session checking fails", async () => {
+    api.fetchMe.mockRejectedValue(new ApiError(0, "network_error", "Нет связи"));
+    open("/for-coaches");
+    expect(await screen.findByRole("heading", { level: 1, name: /Ваш опыт/ })).toBeTruthy();
+    expect(screen.queryByText("Нет связи с сервером")).toBeNull();
+  });
+
   it("says so and offers to retry", async () => {
     api.fetchMe.mockRejectedValue(new ApiError(0, "network_error", "Не удалось связаться с сервером"));
 
@@ -228,12 +261,12 @@ describe("the administration panel route", () => {
 });
 
 describe("an unknown address for a signed-in user", () => {
-  it("is sent to the home page", async () => {
+  it("shows a not-found page and keeps the address", async () => {
     asUser();
     open("/no-such-page");
 
-    expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
-    expect(here()).toBe("/");
+    expect(await screen.findByRole("heading", { name: "Эта страница не найдена" })).toBeTruthy();
+    expect(here()).toBe("/no-such-page");
   });
 });
 

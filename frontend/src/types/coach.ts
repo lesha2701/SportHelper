@@ -7,6 +7,10 @@ export interface CoachPublicProfileDto {
   specialization: string | null;
   experience_years: number | null;
   description: string | null;
+  target_audience?: string | null;
+  training_goals?: string | null;
+  training_locations?: string | null;
+  first_session?: string | null;
   is_pro?: boolean;
   avatar_file_id: string | null;
   photo_url: string | null;
@@ -21,6 +25,10 @@ export interface CoachPublicProfile {
   specialization: string | null;
   experienceYears: number | null;
   description: string | null;
+  targetAudience?: string | null;
+  trainingGoals?: string | null;
+  trainingLocations?: string | null;
+  firstSession?: string | null;
   isPro?: boolean;
   avatarFileId: string | null;
   photoUrl: string | null;
@@ -36,6 +44,10 @@ export function mapCoachPublicProfileDto(dto: CoachPublicProfileDto): CoachPubli
     specialization: dto.specialization,
     experienceYears: dto.experience_years,
     description: dto.description,
+    targetAudience: dto.target_audience ?? null,
+    trainingGoals: dto.training_goals ?? null,
+    trainingLocations: dto.training_locations ?? null,
+    firstSession: dto.first_session ?? null,
     isPro: dto.is_pro ?? false,
     avatarFileId: dto.avatar_file_id,
     photoUrl: dto.photo_url,

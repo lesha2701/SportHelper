@@ -15,6 +15,7 @@ import {
 import { BlogApp } from "./components/blog/BlogApp";
 import { LegalDocumentPage } from "./components/legal/LegalDocumentPage";
 import { documentByPath } from "./legal/documents";
+import { NotFoundPage } from "./components/public/NotFoundPage";
 import { HomePage } from "./components/public/HomePage";
 import { PublicCoachesPage } from "./components/public/PublicCoachesPage";
 import { CookieBanner } from "./components/shared/CookieBanner";
@@ -26,6 +27,7 @@ import { Workspace } from "./Workspace";
 // convenience, not protection: every admin request is checked again on the server.
 const ContestPage = lazy(() => import("./components/contests/ContestPage").then(m => ({ default: m.ContestPage })));
 const AdminApp = lazy(() => import("./components/admin/AdminApp"));
+const ForCoachesPage = lazy(() => import("./components/public/ForCoachesPage").then(m => ({ default: m.ForCoachesPage })));
 
 function Redirect({ to }: { to: string }) {
   useEffect(() => {
@@ -36,7 +38,7 @@ function Redirect({ to }: { to: string }) {
 
 /** Links that only make sense inside the signed-in app (a team invite, a
  * notification's deep link, a booking started as a guest). */
-const APP_INTENT_PARAMS = ["invite", "open", "book", "coach", "listing"];
+const APP_INTENT_PARAMS = ["invite", "open", "book", "coach", "listing", "match"];
 
 /** Pages that work the same for guests and signed-in users (they are opened
  * from an email link, or are plain documents). */
@@ -63,6 +65,9 @@ function Routes() {
   const { path, search } = useLocation();
   const { state, retry } = useAuth();
 
+  // An advertising destination must remain readable without a session or API access.
+  if (path === "/for-coaches") return <Suspense fallback={<StateScreen kind="loading" title="Загрузка…" />}><ForCoachesPage /></Suspense>;
+
   if (state.status === "loading") {
     return <StateScreen kind="loading" title="Загрузка…" />;
   }
@@ -88,7 +93,7 @@ function Routes() {
     // The public catalogue is the same screen inside the app, so booking, "my bookings" etc. all work.
     if (path === "/coaches") {
       const keep = new URLSearchParams();
-      for (const key of ["coach", "listing"]) if (params.get(key)) keep.set(key, params.get(key)!);
+      for (const key of ["coach", "listing", "match"]) if (params.get(key)) keep.set(key, params.get(key)!);
       return <Redirect to={`/${keep.size ? `?${keep}` : ""}`} />;
     }
     if (path === "/payments/return") return <PaymentReturnPage token={state.token} />;
@@ -101,11 +106,12 @@ function Routes() {
         </Suspense>
       );
     }
-    if (path !== "/" && !blogPath && !contestPath) return <Redirect to="/" />;
+    if (path !== "/" && !blogPath && !contestPath) return <NotFoundPage />;
     return <Workspace key={path === "/" && APP_INTENT_PARAMS.some((key) => params.has(key)) ? search : "workspace"} token={state.token} blogPath={blogPath} contestPath={contestPath} />;
   }
 
-  // Guest.
+  // Guest. Administration remains a quiet return to the public home.
+  if (path === "/admin" || path.startsWith("/admin/")) return <Redirect to="/" />;
   if (contestPath) return <Suspense fallback={<StateScreen kind="loading" title="Загружаем конкурс…" />}><ContestPage id={contestPath.split("/")[2]} /></Suspense>;
   if (blogPath) return <BlogApp path={blogPath} />;
   if (path === "/payments/return") return <Redirect to={loginUrl(`${path}${search}`)} />; // sign in, then come straight back to the result
@@ -125,7 +131,7 @@ function Routes() {
       }
       return <HomePage />;
     default:
-      return <Redirect to="/" />;
+      return <NotFoundPage />;
   }
 }
 

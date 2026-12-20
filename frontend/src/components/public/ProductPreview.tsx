@@ -5,8 +5,8 @@ import styles from "./public.module.css";
 const VIEWS = ["Календарь", "План и задания", "Прогресс"] as const;
 
 /** An interactive illustration: no account, real user data, bookings or writes. */
-export function ProductPreview() {
-  const [role, setRole] = useState<"player" | "coach">("player");
+export function ProductPreview({ initialRole = "player" }: { initialRole?: "player" | "coach" }) {
+  const [role, setRole] = useState<"player" | "coach">(initialRole);
   const [view, setView] = useState<(typeof VIEWS)[number]>("Календарь");
   const [day, setDay] = useState(1);
   const [done, setDone] = useState(false);

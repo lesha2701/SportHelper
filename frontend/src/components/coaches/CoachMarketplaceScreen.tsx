@@ -272,6 +272,7 @@ export function CoachMarketplaceScreen({
   initialListingId = null,
   initialBookListingId = null,
   initialCreateListing = false,
+  initialMatchRequest = false,
   guest = false,
   onRequireLogin,
   myUserId = null,
@@ -289,6 +290,7 @@ export function CoachMarketplaceScreen({
   initialBookListingId?: string | null;
   /** Opens the new listing form directly from the coach dashboard. */
   initialCreateListing?: boolean;
+  initialMatchRequest?: boolean;
   /** A visitor without an account: everything is browsable, booking asks them to sign in first. */
   guest?: boolean;
   onRequireLogin?: (listingId: string) => void;
@@ -304,6 +306,8 @@ export function CoachMarketplaceScreen({
   const [view, setView] = useState<View>(
     initialCreateListing
       ? { screen: "createListing" }
+      : initialMatchRequest
+      ? { screen: "match" }
       : initialBookListingId
       ? { screen: "resumeBooking", listingId: initialBookListingId }
       : initialListingId
@@ -557,7 +561,7 @@ export function CoachMarketplaceScreen({
         {tabs}
         <MatchRequestScreen
           guest={guest}
-          onRequireLogin={() => navigate(loginUrl("/"))}
+          onRequireLogin={() => navigate(loginUrl("/?match=1"))}
           onOpenCoach={(coachUserId) => setView({ screen: "coachProfile", coachUserId })}
         />
       </div>

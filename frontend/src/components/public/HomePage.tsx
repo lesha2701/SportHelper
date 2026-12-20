@@ -141,7 +141,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link to="/coaches" className={styles.sectionLink}>Найти своего тренера →</Link>
+            <a href="/for-athletes" className={styles.sectionLink}>Возможности для спортсменов →</a>
           </div>
           <div className={`${styles.roleCard} ${styles.roleCardDark}`}>
             <h3 className={styles.stepTitle}>Тренерам</h3>
@@ -153,7 +153,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link to="/register?role=coach" className={styles.sectionLink}>Стать тренером на платформе →</Link>
+            <Link to="/for-coaches" className={styles.sectionLink}>Возможности для тренеров →</Link>
           </div>
         </div>
       </section>

@@ -20,12 +20,12 @@ it("offers a public demonstration that makes no booking or registration request"
   fireEvent.click(screen.getByRole("button", { name: "Показать пример на Пн" }));
   expect(screen.getByText("День для восстановления")).toBeTruthy();
 });
-it("has readable FAQ with policy links and a coach-specific registration entry", () => {
+it("has readable FAQ with policy links and an entry to the coach advertising page", () => {
   render(<HomePage />);
   const question = screen.getByText("Как вы проверяете тренеров?");
   fireEvent.click(question);
   expect(question.closest("details")?.open).toBe(true);
   expect(screen.getByRole("link", { name: "правилами отмены и переноса" }).getAttribute("href")).toBe("/service-terms");
-  expect(screen.getByRole("link", { name: /Стать тренером на платформе/ }).getAttribute("href")).toBe("/register?role=coach");
+  expect(screen.getByRole("link", { name: /Возможности для тренеров/ }).getAttribute("href")).toBe("/for-coaches");
   expect(screen.getByRole("heading", { name: "Ближе к своей спортивной цели" })).toBeTruthy();
 });

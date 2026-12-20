@@ -23,11 +23,30 @@
 		reverse_proxy backend:8000
 	}
 
-	# Everything else is the React SPA — unknown paths fall back to
-	# index.html so client-side routing keeps working on refresh.
+	# Public acquisition/catalogue pages contain their real content and metadata
+	# in the first HTML response. The sitemap reflects published listings.
+	@discovery path / /for-athletes /for-athletes/ /coaches/* /trainers/* /blog /blog/* /sitemap.xml
+	handle @discovery {
+		reverse_proxy backend:8000
+	}
+
+	# Only recognised application/document routes get the SPA fallback.
+	@spa path /login /register /forgot-password /verify-email /confirm-email-change /reset-password /password-changed /claim /coaches /for-coaches /admin /admin/* /payments/return /contests /contests/* /terms /coach-offer /service-terms /privacy /consent-player /consent-coach /consent-coach-dissemination
+	handle @spa {
+		root * /srv
+		rewrite * /index.html
+		file_server
+	}
+
+	# Existing build/static assets are files; all other paths are real 404s.
 	handle {
 		root * /srv
-		try_files {path} /index.html
-		file_server
+		@asset file {path}
+		handle @asset {
+			file_server
+		}
+		handle {
+			reverse_proxy backend:8000
+		}
 	}
 }

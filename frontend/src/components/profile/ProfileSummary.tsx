@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { navigate } from "../../router";
 import { navigateApp } from "../../appNav";
 import { useFinanceFeatures } from "../../features";
+import { DetailProse } from "./DetailProse";
 import { AchievementsGallery } from "./AchievementsGallery";
 import { AuthenticatedImage } from "../shared/AuthenticatedImage";
 import { Icon, type IconName } from "../shared/Icon";
@@ -339,6 +340,11 @@ export function ProfileSummary({
           </button>
         </div>
       </div>
+
+      {mode === "coach" && profile.coach && [profile.coach.targetAudience, profile.coach.trainingGoals, profile.coach.trainingLocations, profile.coach.firstSession].some(Boolean) && <div className={styles.card}>
+        <p className={styles.subtitle}>Информация для спортсменов · видна в вашем публичном профиле</p>
+        {[["Кому подойдут занятия", profile.coach.targetAudience], ["С какими целями помогу", profile.coach.trainingGoals], ["Где тренируемся", profile.coach.trainingLocations], ["Первая тренировка", profile.coach.firstSession]].map(([title, text]) => text ? <DetailProse key={title} title={title!}>{text}</DetailProse> : null)}
+      </div>}
 
       <div className={styles.summaryGrid}>
         <div className={styles.summaryMain}>

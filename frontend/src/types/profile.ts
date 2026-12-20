@@ -50,6 +50,10 @@ export interface CoachProfile {
   experienceYears: number | null;
   specialization: string | null;
   description: string | null;
+  targetAudience?: string | null;
+  trainingGoals?: string | null;
+  trainingLocations?: string | null;
+  firstSession?: string | null;
   /** The Pro status, set by an administrator. */
   isPro?: boolean;
 }
@@ -80,6 +84,10 @@ interface CoachProfileDto {
   experience_years: number | null;
   specialization: string | null;
   description: string | null;
+  target_audience?: string | null;
+  training_goals?: string | null;
+  training_locations?: string | null;
+  first_session?: string | null;
   is_pro?: boolean;
 }
 
@@ -112,6 +120,10 @@ function mapCoachDto(dto: CoachProfileDto): CoachProfile {
     experienceYears: dto.experience_years,
     specialization: dto.specialization,
     description: dto.description,
+    targetAudience: dto.target_audience ?? null,
+    trainingGoals: dto.training_goals ?? null,
+    trainingLocations: dto.training_locations ?? null,
+    firstSession: dto.first_session ?? null,
     isPro: dto.is_pro ?? false,
   };
 }
@@ -142,4 +154,8 @@ export interface CoachProfileInput {
   experience_years: number | null;
   specialization: string | null;
   description: string | null;
+  target_audience?: string | null;
+  training_goals?: string | null;
+  training_locations?: string | null;
+  first_session?: string | null;
 }

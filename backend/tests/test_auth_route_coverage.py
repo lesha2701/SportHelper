@@ -11,6 +11,14 @@ from fastapi.routing import APIRoute
 
 # (METHOD, path template) pairs that guests may call.
 PUBLIC_ROUTES = {
+    # Public HTML, with all account actions delegated to authenticated API routes.
+    ("GET", "/"), ("GET", "/trainers/{coach_id}"), ("GET", "/blog"),
+    ("GET", "/blog/{post_id}"), ("GET", "/blog/authors/{author_id}"),
+    ("GET", "/blog/{post_id}/edit"),
+    # Server-rendered public marketing/catalogue documents, not account endpoints.
+    ("GET", "/for-athletes"), ("GET", "/coaches/directions"),
+    ("GET", "/coaches/{sport_slug}"), ("GET", "/coaches/{sport_slug}/{city_slug}"),
+    ("GET", "/sitemap.xml"),
     # Contest announcements and the redacted leaderboard are public; joining,
     # winner correspondence, receipt confirmation and all admin routes remain private.
     ("GET", "/api/contests"), ("GET", "/api/contests/current"), ("GET", "/api/contests/{contest_id}"),

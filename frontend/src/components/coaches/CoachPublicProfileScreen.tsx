@@ -98,6 +98,9 @@ export function CoachPublicProfileScreen({
                   <p>{profile.description}</p>
                 </section>
               )}
+              <div className={styles.coachDetailsGrid}>
+                {[["Кому подойдут занятия", profile.targetAudience], ["С какими целями помогу", profile.trainingGoals], ["Где тренируемся", profile.trainingLocations], ["Первая тренировка", profile.firstSession]].filter(([, text]) => text?.trim()).map(([title, text]) => <section key={title} className={styles.coachDetailCard}><h2>{title}</h2><p>{text}</p></section>)}
+              </div>
               <div className={styles.publicReportAction}>
                 <ReportButton targetType="user" targetId={profile.userId} ownerUserId={profile.userId} label="Пожаловаться на профиль" className={styles.publicReportButton} />
               </div>
