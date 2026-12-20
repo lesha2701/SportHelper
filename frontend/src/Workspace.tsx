@@ -83,12 +83,13 @@ interface MarketplaceIntent {
   listingId: string | null;
   bookListingId: string | null;
   createListing?: boolean;
+  matchRequest?: boolean;
 }
 
 function readMarketplaceIntent(): MarketplaceIntent | null {
   const params = new URLSearchParams(window.location.search);
-  const intent = { coachUserId: params.get("coach"), listingId: params.get("listing"), bookListingId: params.get("book") };
-  return intent.coachUserId || intent.listingId || intent.bookListingId ? intent : null;
+  const intent = { coachUserId: params.get("coach"), listingId: params.get("listing"), bookListingId: params.get("book"), matchRequest: params.get("match") === "1" };
+  return intent.coachUserId || intent.listingId || intent.bookListingId || intent.matchRequest ? intent : null;
 }
 
 /** Consumed once, from either a notification's "Открыть на сайте"
@@ -229,9 +230,10 @@ export function CoachTabContent({
     case "coaches":
       return (
         <CoachMarketplaceScreen
-          key={`${initialCoachUserId ?? "list"}|${marketplaceStart?.listingId ?? ""}|${marketplaceStart?.bookListingId ?? ""}|${marketplaceStart?.createListing ?? false}`}
+          key={`${initialCoachUserId ?? "list"}|${marketplaceStart?.listingId ?? ""}|${marketplaceStart?.bookListingId ?? ""}|${marketplaceStart?.createListing ?? false}|${marketplaceStart?.matchRequest ?? false}`}
           token={token}
           initialCoachUserId={initialCoachUserId}
+          initialMatchRequest={marketplaceStart?.matchRequest ?? false}
           initialListingId={marketplaceStart?.listingId ?? null}
           initialBookListingId={marketplaceStart?.bookListingId ?? null}
           initialSport={profileSport}
@@ -750,9 +752,10 @@ function MainContent({
           )}
           {playerTab === "coaches" && (
             <CoachMarketplaceScreen
-              key={`${marketplaceCoachId ?? "list"}|${marketplaceStart?.listingId ?? ""}|${marketplaceStart?.bookListingId ?? ""}`}
+              key={`${marketplaceCoachId ?? "list"}|${marketplaceStart?.listingId ?? ""}|${marketplaceStart?.bookListingId ?? ""}|${marketplaceStart?.matchRequest ?? false}`}
               token={token}
               initialCoachUserId={marketplaceCoachId}
+              initialMatchRequest={marketplaceStart?.matchRequest ?? false}
               initialListingId={marketplaceStart?.listingId ?? null}
               initialBookListingId={marketplaceStart?.bookListingId ?? null}
               myUserId={myUserId}
@@ -808,7 +811,7 @@ export function Workspace({ token, blogPath = null, contestPath = null }: { toke
   useEffect(() => {
     if (!marketplaceIntent) return;
     const url = new URL(window.location.href);
-    for (const key of ["coach", "listing", "book"]) url.searchParams.delete(key);
+    for (const key of ["coach", "listing", "book", "match"]) url.searchParams.delete(key);
     window.history.replaceState({}, "", url.toString());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

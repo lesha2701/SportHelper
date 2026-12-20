@@ -37,7 +37,7 @@ function Redirect({ to }: { to: string }) {
 
 /** Links that only make sense inside the signed-in app (a team invite, a
  * notification's deep link, a booking started as a guest). */
-const APP_INTENT_PARAMS = ["invite", "open", "book", "coach", "listing"];
+const APP_INTENT_PARAMS = ["invite", "open", "book", "coach", "listing", "match"];
 
 /** Pages that work the same for guests and signed-in users (they are opened
  * from an email link, or are plain documents). */
@@ -92,7 +92,7 @@ function Routes() {
     // The public catalogue is the same screen inside the app, so booking, "my bookings" etc. all work.
     if (path === "/coaches") {
       const keep = new URLSearchParams();
-      for (const key of ["coach", "listing"]) if (params.get(key)) keep.set(key, params.get(key)!);
+      for (const key of ["coach", "listing", "match"]) if (params.get(key)) keep.set(key, params.get(key)!);
       return <Redirect to={`/${keep.size ? `?${keep}` : ""}`} />;
     }
     if (path === "/payments/return") return <PaymentReturnPage token={state.token} />;

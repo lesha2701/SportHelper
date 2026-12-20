@@ -110,3 +110,11 @@ describe("returning from sign-in", () => {
     expect(await screen.findByRole("button", { name: /Назад/ })).toBeTruthy();
   });
 });
+
+// An advertising visitor must land in the requested flow, including after authentication.
+it("opens trainer selection directly and preserves it when a guest signs in", async () => {
+  render(<CoachMarketplaceScreen token="" guest initialMatchRequest />);
+  expect(await screen.findByRole("heading", { name: "Подобрать тренера" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+  expect(window.location.pathname + window.location.search).toBe("/login?next=%2F%3Fmatch%3D1");
+});

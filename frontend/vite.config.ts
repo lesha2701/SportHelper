@@ -15,6 +15,9 @@ export default defineConfig({
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
   server: {
+    proxy: Object.fromEntries(['/for-athletes', '/coaches/', '/sitemap.xml'].map(path => [path, {
+      target: process.env.SEO_BACKEND_URL || 'http://127.0.0.1:8000',
+    }])),
     host: '0.0.0.0',
     port: 5173,
     // Dev-only: allow HTTPS tunnels (ngrok / Cloudflare quick tunnel) when

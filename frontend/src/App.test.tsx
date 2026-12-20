@@ -79,6 +79,11 @@ describe("a visitor without an account", () => {
     expect(await screen.findByText("CATALOGUE guest=true listing=L7")).toBeTruthy();
   });
 
+  it("keeps the advertising selection intent through sign-in", async () => {
+    open("/?match=1");
+    await waitFor(() => expect(here()).toBe("/login?next=%2F%3Fmatch%3D1"));
+  });
+
   it("can read every legal document at its own address", async () => {
     const expected: Record<string, RegExp> = {
       "/terms": /Пользовательское соглашение/,
@@ -179,6 +184,12 @@ describe("a signed-in user", () => {
     open("/coaches?listing=L9&junk=1");
 
     await waitFor(() => expect(here()).toBe("/?listing=L9"));
+    expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
+  });
+
+  it("preserves a selection request opened from the athlete advertising page", async () => {
+    open("/coaches?match=1");
+    await waitFor(() => expect(here()).toBe("/?match=1"));
     expect(await screen.findByText(/SIGNED-IN APP/)).toBeTruthy();
   });
 

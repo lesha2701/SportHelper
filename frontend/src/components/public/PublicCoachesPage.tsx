@@ -20,11 +20,13 @@ export function PublicCoachesPage() {
   return (
     <PublicShell>
       <div className={styles.page}>
+        <a className={styles.discoveryEntry} href="/coaches/directions"><span>Найдите тренера в своём городе</span><strong>Выбрать направление →</strong></a>
         <CoachMarketplaceScreen
-          key={`${listingId ?? ""}|${coachId ?? ""}`}
+          key={`${listingId ?? ""}|${coachId ?? ""}|${params.get("match") ?? ""}`}
           token=""
           guest
           onRequireLogin={requireLogin}
+          initialMatchRequest={params.get("match") === "1"}
           initialCoachUserId={coachId}
           initialListingId={listingId}
         />

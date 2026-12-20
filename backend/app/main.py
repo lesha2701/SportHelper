@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import (
     activity,
+    public_discovery,
     contests,
     admin,
     admin_complaints,
@@ -228,6 +229,7 @@ def create_app() -> FastAPI:
             headers["Retry-After"] = str(exc.retry_after)
         return JSONResponse(status_code=exc.status_code, content={"error": error}, headers=headers)
 
+    app.include_router(public_discovery.router)
     app.include_router(auth.router)
     app.include_router(vk.router)
     app.include_router(coach_applications.router)

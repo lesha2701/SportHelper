@@ -754,3 +754,7 @@
 @media (max-width: 420px) { .demoSession { gap: 12px; padding: 16px 12px; } .demoTime { font-size: 13px; } .demoSession h4 { font-size: 14px; } .demoMetrics > div { padding: 10px 8px; } }
 
 .quoteStart { white-space: nowrap; }
+
+.discoveryEntry { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; padding:18px 22px; margin-bottom:18px; border-radius:16px; background:var(--color-surface); color:var(--color-text-secondary); font-size:12px; text-decoration:none; }
+.discoveryEntry strong { color:var(--color-link); font-size:13px; }
+.discoveryEntry:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }

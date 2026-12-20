@@ -23,6 +23,13 @@
 		reverse_proxy backend:8000
 	}
 
+	# Public acquisition/catalogue pages contain their real content and metadata
+	# in the first HTML response. The sitemap reflects published listings.
+	@discovery path /for-athletes /for-athletes/ /coaches/* /sitemap.xml
+	handle @discovery {
+		reverse_proxy backend:8000
+	}
+
 	# Everything else is the React SPA — unknown paths fall back to
 	# index.html so client-side routing keeps working on refresh.
 	handle {
