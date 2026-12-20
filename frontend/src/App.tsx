@@ -26,6 +26,7 @@ import { Workspace } from "./Workspace";
 // convenience, not protection: every admin request is checked again on the server.
 const ContestPage = lazy(() => import("./components/contests/ContestPage").then(m => ({ default: m.ContestPage })));
 const AdminApp = lazy(() => import("./components/admin/AdminApp"));
+const ForCoachesPage = lazy(() => import("./components/public/ForCoachesPage").then(m => ({ default: m.ForCoachesPage })));
 
 function Redirect({ to }: { to: string }) {
   useEffect(() => {
@@ -62,6 +63,9 @@ function openPage(path: string): ReactNode | null {
 function Routes() {
   const { path, search } = useLocation();
   const { state, retry } = useAuth();
+
+  // An advertising destination must remain readable without a session or API access.
+  if (path === "/for-coaches") return <Suspense fallback={<StateScreen kind="loading" title="Загрузка…" />}><ForCoachesPage /></Suspense>;
 
   if (state.status === "loading") {
     return <StateScreen kind="loading" title="Загрузка…" />;

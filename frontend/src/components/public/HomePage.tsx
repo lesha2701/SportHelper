@@ -153,7 +153,7 @@ export function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link to="/register?role=coach" className={styles.sectionLink}>Стать тренером на платформе →</Link>
+            <Link to="/for-coaches" className={styles.sectionLink}>Возможности для тренеров →</Link>
           </div>
         </div>
       </section>

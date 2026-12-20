@@ -53,6 +53,15 @@ it("opens the app immediately for a new account without an obligatory welcome di
 describe("a visitor without an account", () => {
   beforeEach(asGuest);
 
+  it("opens the coach advertising page with registration preselected for the coach role", async () => {
+    open("/for-coaches");
+    expect(await screen.findByRole("heading", { level: 1, name: /Ваш опыт/ })).toBeTruthy();
+    for (const link of screen.getAllByRole("link", { name: /Стать тренером/ })) {
+      expect(link.getAttribute("href")).toBe("/register?role=coach");
+    }
+    expect(screen.getByRole("link", { name: "Войти" }).getAttribute("href")).toBe("/login?next=%2Ffor-coaches");
+  });
+
   it("sees a real home page, not a login wall", async () => {
     open("/");
 
@@ -141,6 +150,12 @@ describe("a visitor without an account", () => {
 describe("a signed-in user", () => {
   beforeEach(asUser);
 
+  it("can read the coach page and return to the existing account", async () => {
+    open("/for-coaches");
+    expect(await screen.findByRole("heading", { level: 1, name: /Ваш опыт/ })).toBeTruthy();
+    expect((await screen.findAllByRole("link", { name: "Открыть личный кабинет" })).every(link => link.getAttribute("href") === "/")).toBe(true);
+  });
+
   it("lands in the app", async () => {
     open("/");
 
@@ -176,6 +191,13 @@ describe("a signed-in user", () => {
 });
 
 describe("when the server cannot be reached", () => {
+  it("keeps the advertising page readable when session checking fails", async () => {
+    api.fetchMe.mockRejectedValue(new ApiError(0, "network_error", "Нет связи"));
+    open("/for-coaches");
+    expect(await screen.findByRole("heading", { level: 1, name: /Ваш опыт/ })).toBeTruthy();
+    expect(screen.queryByText("Нет связи с сервером")).toBeNull();
+  });
+
   it("says so and offers to retry", async () => {
     api.fetchMe.mockRejectedValue(new ApiError(0, "network_error", "Не удалось связаться с сервером"));
 
